@@ -3,3 +3,4 @@ dist/
 /shipseo/
 *.log
 .DS_Store
+build/

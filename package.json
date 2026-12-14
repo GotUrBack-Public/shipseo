@@ -21,9 +21,11 @@
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "prepublishOnly": "npm run build && npm test",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "build:web": "tsc -p tsconfig.web.json",
+    "web": "SHIPSEO_WEB_NO_TURNSTILE=1 TRUST_PROXY_HOPS=0 tsx web/server.ts"
   },
   "engines": {
     "node": ">=22"

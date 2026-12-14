@@ -1,4 +1,4 @@
-import { isAllowed as robotsAllow, parseRobots } from "./robots.js";
+import { decidingRule, isAllowed as robotsAllow, parseRobots } from "./robots.js";
 import { guardedFetch, HostNotAllowedError, NetworkPolicy, PrivateAddressError } from "./network.js";
 import { looksLikeAsset, normaliseUrl, parsePage, sameSite } from "./page.js";
 import type { CrawlOptions, CrawlMeta, OriginVariant, PageData, RobotsTxt, SiteContext, SitemapInfo } from "./types.js";
@@ -15,6 +15,17 @@ export const AI_PROBE_AGENTS: Record<string, string> = {
   "OAI-SearchBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.3; +https://openai.com/searchbot",
   "Claude-SearchBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +Searchbot@anthropic.com)",
 };
+
+/** The site's robots.txt disallows ShipSEO from the start URL, and the caller asked for that to stop the check. */
+export class RobotsOptOutError extends Error {
+  constructor(
+    public readonly url: string,
+    public readonly rule: string,
+  ) {
+    super(`${url} asks ShipSEO not to crawl it (robots.txt: Disallow: ${rule}). No pages were fetched.`);
+    this.name = "RobotsOptOutError";
+  }
+}
 
 export class OriginUnreachableError extends Error {
   constructor(
@@ -308,6 +319,13 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
   const max = opts.urls ? Math.max(opts.urls.length, 1) : (opts.max ?? 500);
   const concurrency = opts.delayMs ? 1 : (opts.concurrency ?? 8);
   const delayMs = opts.delayMs ?? 0;
+  const deadline = opts.timeLimitMs ? Date.now() + opts.timeLimitMs : Infinity;
+  let timeLimitHit: string | undefined;
+  const outOfTime = () => {
+    if (Date.now() < deadline) return false;
+    timeLimitHit ??= `stopped at the ${Math.round((opts.timeLimitMs ?? 0) / 1000)}s time limit`;
+    return true;
+  };
 
   const start = new URL(opts.url);
   const origin = start.origin;
@@ -324,7 +342,14 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
 
   progress(`crawling ${origin}${fetchOrigin !== origin ? ` via ${fetchOrigin}` : ""}`);
 
-  // Reachability first. A dead origin must fail loudly, not produce a clean-looking report.
+  // robots.txt first, so a site that opted out is never sent a page request.
+  const robotsRes = await fetchFollowing(f, toFetch(new URL("/robots.txt", origin).toString()), ua, timeoutMs);
+  const robots = parseRobots(robotsRes.status === 200 ? robotsRes.body : "", robotsRes.status);
+  if (opts.honourRobotsOptOut && !robotsAllow(robots, start.toString(), "shipseo")) {
+    throw new RobotsOptOutError(start.toString(), decidingRule(robots, start.toString(), "shipseo")?.rule ?? "/");
+  }
+
+  // Reachability next. A dead origin must fail loudly, not produce a clean-looking report.
   const probe = await fetchFollowing(f, toFetch(start.toString()), ua, timeoutMs, false);
   if (probe.status === 0) {
     throw new OriginUnreachableError(
@@ -332,9 +357,6 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
       `${probe.error ?? "no response"}. If this runs inside a sandbox, Node's fetch may not see the proxy; see the skill's Run section`,
     );
   }
-
-  const robotsRes = await fetchFollowing(f, toFetch(new URL("/robots.txt", origin).toString()), ua, timeoutMs);
-  const robots = parseRobots(robotsRes.status === 200 ? robotsRes.body : "", robotsRes.status);
 
   const llmsRes = await fetchFollowing(f, toFetch(new URL("/llms.txt", origin).toString()), ua, timeoutMs);
   const llmsBody = llmsRes.status === 200 ? llmsRes.body : "";
@@ -438,12 +460,13 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
   };
 
   // Breadth-first: process the queue in waves so discovery can add to it.
-  while (queue.length && pages.length < max) {
+  while (queue.length && pages.length < max && !outOfTime()) {
     const wave = queue.splice(0, Math.min(queue.length, max - pages.length));
     await pool(
       wave,
       concurrency,
       async (url) => {
+        if (outOfTime()) return "stop";
         const page = await fetchPage(url);
         const key = page.url.replace(/\/$/, "");
         if (seenPages.has(key) && page.redirectChain.length) {
@@ -473,7 +496,7 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
     if (p.og.image && sameSite(p.og.image, origin) && !(p.og.image in linkStatus)) targets.add(p.og.image);
     for (const h of p.hreflang) if (sameSite(h.href, origin) && !(h.href in linkStatus)) targets.add(h.href);
   }
-  const targetList = [...targets].slice(0, 1000);
+  const targetList = outOfTime() ? [] : [...targets].slice(0, opts.maxLinkChecks ?? 1000);
   let linkCheckAborted: string | undefined;
   if (targetList.length) progress(`checking ${targetList.length} linked urls`);
   let consecutiveDead = 0;
@@ -482,6 +505,7 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
     targetList,
     concurrency,
     async (url) => {
+      if (outOfTime()) return "stop";
       const res = await fetchFollowing(f, toFetch(url), ua, timeoutMs, false);
       linkStatus[url] = res.status;
       if (res.chain.length) linkFinal[url] = toIdentity(res.finalUrl);
@@ -503,7 +527,7 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
   // Probes that only make sense against the live site, not a local build.
   const uaProbe: Record<string, number> = {};
   const variants: OriginVariant[] = [];
-  if (discoveryMode && fetchOrigin === origin) {
+  if (discoveryMode && fetchOrigin === origin && !outOfTime()) {
     uaProbe.default = probe.status;
     progress("probing AI user agents and origin variants");
     for (const [name, agent] of Object.entries(AI_PROBE_AGENTS)) {
@@ -532,6 +556,7 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
     offsiteRedirects,
     requestsByHost: Object.fromEntries(policy.counts),
     robotsSkipped: robotsSkippedSet.size,
+    ...(timeLimitHit ? { timeLimitHit } : {}),
   };
 
   return {
