@@ -45,7 +45,9 @@ fi
 
 gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || gcloud iam service-accounts create "$SA_NAME" --display-name="Turns billing off when the checker costs money"
 # Project Billing Manager on this project is enough to unlink it from billing. It cannot touch the billing account.
+# Browser lets it read whether billing is on. Nothing else.
 gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:${SA}" --role=roles/billing.projectManager --condition=None >/dev/null
+gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:${SA}" --role=roles/browser --condition=None >/dev/null
 
 # Deploy in dry-run mode first and prove the wiring with a fake over-budget message.
 gcloud functions deploy billing-cap --gen2 --region="$REGION" --runtime=python313 \
@@ -53,13 +55,15 @@ gcloud functions deploy billing-cap --gen2 --region="$REGION" --runtime=python31
   --run-service-account="$SA" --trigger-service-account="$SA" \
   --max-instances=1 --memory=256Mi --no-allow-unauthenticated \
   --set-env-vars="PROJECT_ID=${PROJECT},COST_CAP=${COST_CAP},DRY_RUN=1"
-gcloud functions add-invoker-policy-binding billing-cap --gen2 --region="$REGION" --member="serviceAccount:${SA}" >/dev/null 2>&1 || \
-  gcloud run services add-iam-policy-binding billing-cap --region="$REGION" --member="serviceAccount:${SA}" --role=roles/run.invoker >/dev/null
+# The Pub/Sub trigger calls the function as this service account.
+gcloud run services add-iam-policy-binding billing-cap --region="$REGION" --member="serviceAccount:${SA}" --role=roles/run.invoker >/dev/null
 
+echo "Waiting two minutes for the new permissions to take effect..."
+sleep 120
 echo "Testing with a fake over-budget message (dry run, nothing is switched off)..."
 gcloud pubsub topics publish "$TOPIC" --message="{\"costAmount\": 5, \"budgetAmount\": 1, \"currencyCode\": \"${CURRENCY}\"}" >/dev/null
-sleep 45
-if gcloud functions logs read billing-cap --gen2 --region="$REGION" --limit=20 2>/dev/null | grep -q "DRY_RUN: cost"; then
+sleep 60
+if gcloud functions logs read billing-cap --gen2 --region="$REGION" --limit=40 2>/dev/null | grep -q "DRY_RUN: cost"; then
   echo "Test passed: the function saw the message and would have turned billing off."
 else
   echo "Could not see the test in the logs yet. Check with:"
