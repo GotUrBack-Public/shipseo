@@ -135,6 +135,8 @@ export interface CrawlMeta {
   requestsByHost: Record<string, number>;
   /** URLs not fetched because robots.txt disallows them for ShipSEO (0 with ignoreRobots). */
   robotsSkipped?: number;
+  /** Set when the wall-clock budget (timeLimitMs) ran out before the crawl finished. */
+  timeLimitHit?: string;
 }
 
 export interface SiteContext {
@@ -215,6 +217,15 @@ export interface CrawlOptions {
   profile?: "default" | "news";
   /** Fetch pages robots.txt disallows. For owners checking their own site. Default false. */
   ignoreRobots?: boolean;
+  /**
+   * Refuse the whole check when robots.txt disallows the start URL for ShipSEO (its own group, or * when it has none).
+   * For a public service checking sites on a stranger's behalf. Throws RobotsOptOutError before any page is fetched.
+   */
+  honourRobotsOptOut?: boolean;
+  /** Wall-clock budget for the whole crawl in ms. When it runs out the crawl stops and the report says it is partial. */
+  timeLimitMs?: number;
+  /** Most linked URLs to status-check after the crawl. Default 1000. */
+  maxLinkChecks?: number;
 }
 
 export interface Check {
