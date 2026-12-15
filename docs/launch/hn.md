@@ -16,7 +16,7 @@ I run a 600-page news site from a Raspberry Pi. Every SEO tool I tried gave me a
 
 ShipSEO is a Node crawler (no Python, no headless browser, one dependency) plus a set of skills for Claude Code, Cursor and Codex. The agent crawls your live site, finds the file behind each finding, fixes it, rebuilds, re-crawls the local build with the same URLs, and opens one PR whose body is the before/after diff. If a finding does not go away in the re-crawl, it is dropped from the PR. If something new appears, the PR does not open.
 
-Two things I think are worth your time:
+Three things I think are worth your time:
 
 1. Every one of the 50 checks ships with a fixture that makes it fire and one that keeps it silent, and the finding format, check ids and CLI are frozen by a contract test. I wanted something you could build on without it moving.
 
