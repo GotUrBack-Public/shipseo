@@ -147,7 +147,7 @@ export interface SiteContext {
   startedAt: string;
   robots: RobotsTxt;
   sitemap: SitemapInfo;
-  llmsTxt: { found: boolean; status: number; startsWithH1: boolean; linkCount: number; bytes: number };
+  llmsTxt: { found: boolean; status: number; url?: string; startsWithH1: boolean; linkCount: number; bytes: number };
   pages: PageData[];
   /** Status of every internal link target we touched, including non-page assets */
   linkStatus: Record<string, number>;

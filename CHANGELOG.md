@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sites hosted in a subfolder (GitHub Pages project sites such as `user.github.io/repo/`, or `/blog/` installs) no longer get false `sitemap.missing` and `ai.llms-txt-missing` findings. After the domain root, the crawler also looks for `sitemap.xml`, `sitemap_index.xml` and `llms.txt` in the folders above the start URL (up to three levels). `llmsTxt.url` records where llms.txt was found.
+
 Paste-a-URL web checker (`web/`, `site/check/`), switched off until it is deployed. See [docs/web-checker.md](docs/web-checker.md).
 
 - `POST /check` runs the normal crawl with web limits (100 pages, 4 at a time, 45 seconds, 300 link checks, no paid providers) and streams progress as server-sent events. Cloudflare Turnstile, 3 checks an hour and 10 a day per visitor (counted by a salted hash, never the IP), 50 a day in all, a 15-minute report cache per site, two crawls at once, an opt-out list, and logs with counts only.
