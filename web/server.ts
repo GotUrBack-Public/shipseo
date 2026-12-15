@@ -42,7 +42,7 @@ export interface CheckerConfig {
   verifyTurnstile?: (token: string, ip: string) => Promise<boolean>;
 }
 
-export const DEFAULT_LIMITS: LimitConfig = { perVisitorHour: 3, perVisitorDay: 10, globalDay: 300, cacheMs: 15 * 60 * 1000 };
+export const DEFAULT_LIMITS: LimitConfig = { perVisitorHour: 3, perVisitorDay: 10, globalDay: 50, cacheMs: 15 * 60 * 1000 };
 
 const list = (v: string | undefined) =>
   (v ?? "")
@@ -69,7 +69,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): CheckerConf
     optOut: list(env.SHIPSEO_OPTOUT).map((d) => d.replace(/^www\./, "")),
     maxPages: num(env.SHIPSEO_WEB_MAX_PAGES, 100),
     concurrency: num(env.SHIPSEO_WEB_CONCURRENCY, 4),
-    timeLimitMs: num(env.SHIPSEO_WEB_TIME_LIMIT_S, 60) * 1000,
+    timeLimitMs: num(env.SHIPSEO_WEB_TIME_LIMIT_S, 45) * 1000,
     maxLinkChecks: num(env.SHIPSEO_WEB_MAX_LINK_CHECKS, 300),
     maxInFlight: num(env.SHIPSEO_WEB_MAX_IN_FLIGHT, 2),
     limits: {

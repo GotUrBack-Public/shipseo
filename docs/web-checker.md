@@ -21,11 +21,11 @@ The page stays in its "not switched on yet" state until the `shipseo-api` meta t
 | --- | --- | --- |
 | Pages per check | 100 | `SHIPSEO_WEB_MAX_PAGES` |
 | Requests at once per check | 4 | `SHIPSEO_WEB_CONCURRENCY` |
-| Time per check | 60 s | `SHIPSEO_WEB_TIME_LIMIT_S` |
+| Time per check | 45 s | `SHIPSEO_WEB_TIME_LIMIT_S` |
 | Linked URLs status-checked | 300 | `SHIPSEO_WEB_MAX_LINK_CHECKS` |
 | Crawls at once | 2 | `SHIPSEO_WEB_MAX_IN_FLIGHT` |
 | Fresh checks per visitor | 3 an hour, 10 a day | `SHIPSEO_WEB_PER_HOUR`, `SHIPSEO_WEB_PER_DAY` |
-| Fresh checks in all | 300 a day | `SHIPSEO_WEB_GLOBAL_DAY` |
+| Fresh checks in all | 50 a day (counted in memory, so it restarts with the instance) | `SHIPSEO_WEB_GLOBAL_DAY` |
 | Report cache per site | 15 min | `SHIPSEO_WEB_CACHE_MIN` |
 
 ## Safety
@@ -58,24 +58,34 @@ cd site && python3 -m http.server 8090
 
 To check a local site such as `http://127.0.0.1:8090/`, start the API with `SHIPSEO_WEB_ALLOW_PRIVATE=1` and `ALLOWED_ORIGINS=http://localhost:8090`.
 
-## Deploy to Google Cloud Run (free tier)
+## Deploy to Google Cloud Run at no cost
 
-One-time setup, about 20 minutes. The free tier covers roughly 3,000 checks a month; the instance cap and budget alert stop a surprise bill.
+The aim is that the checker never costs anything. Three layers make that hold:
 
-1. **Turnstile.** In the Cloudflare dashboard, Turnstile > Add widget, hostname `nate-dawg-519.github.io`, mode Managed. Keep the site key and the secret key.
-2. **Google Cloud project.** Create a project and link a billing account. Billing > Budgets & alerts: a £5 budget with email alerts.
-3. **Deploy** from the repository root with the gcloud CLI:
+1. **It is sized to stay inside the free tier.** One instance at most, none while idle, CPU billed only while a check runs, no start-up boost. The app allows 50 fresh checks a day in all, 45 seconds each: at most about 68,000 of the 180,000 free vCPU-seconds and 34,000 of the 360,000 free GiB-seconds a month. Images and uploaded source are cleaned up so storage stays inside the Artifact Registry and Cloud Storage free tiers.
+2. **It runs in `us-central1`.** Tier 1 Cloud Run prices, and Cloud Storage's always-free tier only covers US regions, which is where `--source` deploys keep the upload.
+3. **A kill switch turns billing off at 1p.** A budget on this project reports its cost after credits (free-tier use nets to zero) to Pub/Sub several times a day. A small function (`deploy/cloud-run/billing-cap/`) unlinks the project from billing as soon as that cost reaches 0.01 in your billing currency. Everything in the project stops and nothing more can be charged.
+
+The honest small print: Google's budget reports run a few hours behind, so if someone hammered the service hard enough to leave the free tier, a few pence could build up before the switch trips. If the switch ever trips, the checker goes offline (the page says it cannot reach the checker) until you re-link billing in the console. Outbound traffic has a 1 GiB a month free allowance within North America; a 100-page check sends well under 1 MB, and most sites sit behind North American CDN edges, so it is expected to stay inside.
+
+### One-time setup (about 20 minutes)
+
+1. **Turnstile.** Cloudflare dashboard > Turnstile > Add widget. Hostname `nate-dawg-519.github.io`, mode Managed. Keep the site key and the secret key. Free.
+2. **Google Cloud project.** Create a new project just for this (the kill switch turns off the whole project), and link a billing account. A card is needed even for the free tier.
+3. **Kill switch first**, from the repository root with the gcloud CLI signed in:
 
    ```sh
-   gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
-   printf '%s' 'YOUR_TURNSTILE_SECRET' | gcloud secrets create turnstile-secret --data-file=-
-   gcloud run deploy shipseo-check --source . --region europe-west2 \
-     --allow-unauthenticated --max-instances 1 --concurrency 8 --timeout 120 \
-     --cpu 1 --memory 512Mi --set-secrets TURNSTILE_SECRET=turnstile-secret:latest
+   PROJECT=your-project-id bash deploy/cloud-run/billing-cap.sh
    ```
 
-   Give the Cloud Run service account the Secret Manager Secret Accessor role on `turnstile-secret` if the deploy asks for it.
-4. **Switch the page on.** Put the service URL (`https://shipseo-check-….run.app`) in the `shipseo-api` meta tag and the Turnstile site key in `shipseo-turnstile-sitekey`, in `site/check/index.html`, and merge. Pages redeploys on its own.
-5. **Check it.** `curl https://shipseo-check-….run.app/healthz` answers `{"ok":true}`; then run a check from the page.
+   It creates the budget, the topic and the function, tests the function with a fake over-budget message in dry-run mode, and only then arms it.
+4. **Deploy the checker:**
 
-Request billing (the default) means the instance only costs while a check runs. Every check after a quiet spell waits a few seconds for the container to start.
+   ```sh
+   PROJECT=your-project-id bash deploy/cloud-run/deploy.sh
+   ```
+
+   It asks for the Turnstile secret once (kept in Secret Manager, inside its free tier), deploys with the free-tier settings, and prints the service URL.
+5. **Switch the page on.** Put the service URL in the `shipseo-api` meta tag and the Turnstile site key in `shipseo-turnstile-sitekey`, in `site/check/index.html`, and merge. Pages redeploys on its own.
+
+Run `deploy.sh` again to ship a new version. To check costs, open Billing > Reports and filter to the project; it should read 0.00.

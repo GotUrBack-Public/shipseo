@@ -67,7 +67,7 @@ describe("web checker API", () => {
     expect(result.data.report.crawl.pages).toBe(2);
     expect(result.data.report.findings.some((f: { id: string }) => f.id === "title.missing")).toBe(true);
     expect(result.data.report.passed.length).toBeGreaterThan(10);
-    expect(result.data.report.limits).toEqual({ maxPages: 5, timeLimitS: 60 });
+    expect(result.data.report.limits).toEqual({ maxPages: 5, timeLimitS: 45 });
     // Logs carry counts, never the site or the visitor.
     expect(lines.join("\n")).not.toContain("127.0.0.1");
   });
