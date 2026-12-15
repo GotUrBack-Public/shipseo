@@ -16,8 +16,10 @@ gcloud config set project "$PROJECT" >/dev/null
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
 
 if ! gcloud secrets describe turnstile-secret >/dev/null 2>&1; then
-  read -rsp "Cloudflare Turnstile secret key: " TS
+  read -rsp "Cloudflare Turnstile SECRET key (the longer one, not the site key): " TS
   echo
+  # A Turnstile site key is about 24 characters and a secret key about 35; refuse the easy mix-up.
+  if [ "${#TS}" -lt 30 ]; then echo "That is ${#TS} characters, which looks like the site key. Run again and paste the secret key."; exit 1; fi
   printf '%s' "$TS" | gcloud secrets create turnstile-secret --replication-policy=user-managed --locations="$REGION" --data-file=-
 fi
 
@@ -33,7 +35,7 @@ gcloud secrets add-iam-policy-binding turnstile-secret --member="serviceAccount:
 #   --no-cpu-boost         no extra start-up CPU
 #   --timeout 90           a 45 s check plus margin
 # The app caps checks at 50 a day in all, 45 s each: at most about 68,000 of the 180,000 free vCPU-seconds a month.
-gcloud run deploy "$SERVICE" --source . --region "$REGION" --service-account "$SA" --allow-unauthenticated \
+gcloud run deploy "$SERVICE" --quiet --source . --region "$REGION" --service-account "$SA" --allow-unauthenticated \
   --min-instances 0 --max-instances 1 --concurrency 10 --cpu 1 --memory 512Mi --timeout 90 \
   --cpu-throttling --no-cpu-boost \
   --set-env-vars "SHIPSEO_WEB_GLOBAL_DAY=50,SHIPSEO_WEB_TIME_LIMIT_S=45,SHIPSEO_WEB_MAX_IN_FLIGHT=2" \
@@ -47,5 +49,5 @@ gcloud storage buckets update "gs://run-sources-${PROJECT}-${REGION}" --lifecycl
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
 echo
 echo "Deployed: $URL"
-curl -fsS "$URL/healthz" && echo
+curl -fsS "$URL/health" && echo
 echo "Next: put $URL in the shipseo-api meta tag in site/check/index.html, and your Turnstile site key in shipseo-turnstile-sitekey."

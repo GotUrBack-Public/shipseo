@@ -366,7 +366,8 @@ export function createCheckerServer(cfg: CheckerConfig): Server {
         res.writeHead(204);
         return res.end();
       }
-      if (path === "/healthz") return json(res, 200, { ok: true });
+      // Cloud Run reserves paths ending in "z", so /healthz never reaches the app there; /health does.
+      if (path === "/health" || path === "/healthz") return json(res, 200, { ok: true });
       if (path === "/" && (req.method === "GET" || req.method === "HEAD")) {
         return json(res, 200, { service: "ShipSEO web checker", version: VERSION, about: cfg.aboutUrl, use: "POST /check {url, token}" });
       }
