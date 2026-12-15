@@ -37,7 +37,7 @@ shipseo recheck https://www.11ty.dev --base http://localhost:3100 --from path/to
 shipseo diff path/to/before.json shipseo/after.json --attempted path/to/attempted.json
 ```
 
-The diff is the body of a pull request to `11ty/11ty-website`, to be opened by the owner.
+The diff is the body of [11ty/docs#2424](https://github.com/11ty/docs/pull/2424), opened on 15 December 2026.
 
 ## 3. wordpress.org (WordPress, report only)
 

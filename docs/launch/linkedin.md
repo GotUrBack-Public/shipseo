@@ -26,7 +26,7 @@ Link in the first comment.
 
 Repo and the full twenty-site table: https://github.com/nate-dawg-519/shipseo
 
-The 11ty.dev pull request: [11TY PR LINK]
+The 11ty.dev pull request: https://github.com/11ty/docs/pull/2424
 
 The write-up with every number and what was checked by hand: https://github.com/nate-dawg-519/shipseo/blob/main/docs/proof/20-sites.md
 

@@ -1,6 +1,6 @@
 # Launch posts
 
-Three versions of the same story for three rooms. Post them on the day the repo goes public, `npm publish` has run and the 11ty.dev pull request is open (replace `[11TY PR LINK]` in all three files with its URL), in this order: Hacker News first (morning UK, so it catches the US waking up), Reddit an hour later, LinkedIn that afternoon. Every number comes from [`docs/proof/20-sites.md`](../proof/20-sites.md); if the sites have changed by launch day, re-run and update both. The 20-site numbers are from late October; the 11ty.dev numbers are from a fresh crawl on 11 December 2026 ([`docs/proof/README.md`](../proof/README.md)).
+Three versions of the same story for three rooms. Post them on the day the repo goes public, `npm publish` has run and the 11ty.dev pull request is open ([11ty/docs#2424](https://github.com/11ty/docs/pull/2424), already linked in all three files), in this order: Hacker News first (morning UK, so it catches the US waking up), Reddit an hour later, LinkedIn that afternoon. Every number comes from [`docs/proof/20-sites.md`](../proof/20-sites.md); if the sites have changed by launch day, re-run and update both. The 20-site numbers are from late October; the 11ty.dev numbers are from a fresh crawl on 11 December 2026 ([`docs/proof/README.md`](../proof/README.md)).
 
 Link to use everywhere: the GitHub repo, not the landing page. People on HN and Reddit want the code; the landing page is for people who arrive from search later.
 

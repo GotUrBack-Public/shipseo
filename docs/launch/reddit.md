@@ -14,7 +14,7 @@ It is called ShipSEO, it is Apache 2.0, it is Node only (no Python, no headless 
 
 I pointed it at 20 sites people here will recognise, 150 pages each, to see what breaks. Here is what came back. Everything below was checked by hand against the live site afterwards, and the full table is in the repo.
 
-**No `rel="canonical"` on almost any page:** gohugo.io, tailwindcss.com, 11ty.dev, docs.github.com, svelte.dev. All five are one line in one layout file. To prove that rather than claim it, I ran the full loop on 11ty.dev (re-crawled 11 December, 243 of 243 pages without one): one line in `base.njk` using the site's own `productionUrl` filter, local build re-crawled, 239 of 243 fixed and nothing else in the output changed. The PR is open here: [11TY PR LINK]
+**No `rel="canonical"` on almost any page:** gohugo.io, tailwindcss.com, 11ty.dev, docs.github.com, svelte.dev. All five are one line in one layout file. To prove that rather than claim it, I ran the full loop on 11ty.dev (re-crawled 11 December, 243 of 243 pages without one): one line in `base.njk` using the site's own `productionUrl` filter, local build re-crawled, 239 of 243 fixed and nothing else in the output changed. The PR is open here: https://github.com/11ty/docs/pull/2424
 
 **No XML sitemap at all:** svelte.dev, tailwindcss.com, docs.github.com. 404 on both standard paths and no `Sitemap:` line in robots.txt.
 

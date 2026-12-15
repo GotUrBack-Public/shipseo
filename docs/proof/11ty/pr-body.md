@@ -1,6 +1,6 @@
 # Draft: pull request to 11ty/11ty-website
 
-Not submitted. For the owner to review and open.
+Opened as [11ty/docs#2424](https://github.com/11ty/docs/pull/2424) on 15 December 2026 (the 11ty-website repo has since been renamed 11ty/docs). The text sent had the table below filled in with a per-section summary.
 
 ## Title
 
