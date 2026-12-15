@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+Paste-a-URL web checker (`web/`, `site/check/`), switched off until it is deployed. See [docs/web-checker.md](docs/web-checker.md).
+
+- `POST /check` runs the normal crawl with web limits (100 pages, 4 at a time, 45 seconds, 300 link checks, no paid providers) and streams progress as server-sent events. Cloudflare Turnstile, 3 checks an hour and 10 a day per visitor (counted by a salted hash, never the IP), 50 a day in all, a 15-minute report cache per site, two crawls at once, an opt-out list, and logs with counts only.
+- The site's new Check a site page renders the report as Ship today, Needs a decision and Passed, with a JSON download. It says it is not live yet until the API address is set.
+- New public network mode (`new NetworkPolicy([], { publicOnly: true })`) for any shared server: the named site gets no exception from the internal-address check, only http and https on ports 80 and 443, and each socket connects to the address that was checked, so DNS rebinding cannot reach an internal address. Kept-alive connections use their own pool.
+- New crawl options: `honourRobotsOptOut` refuses the whole check when robots.txt disallows ShipSEO from the start URL (robots.txt is now fetched before any page), `timeLimitMs` stops the crawl and marks the report partial, and `maxLinkChecks` caps link status checks.
+- A Dockerfile (Node 26 LTS, runs as a non-root user) for Cloud Run or any container host, and `deploy/cloud-run/` scripts that keep it inside Google's free tier: one instance, no idle cost, image and upload clean-up, and a budget kill switch that turns billing off at 0.01.
+
 Security and robustness, from a full review of the code, workflows and docs.
 
 - Internal addresses are refused. A site's robots.txt `Sitemap:` line, a redirect or its DNS could point ShipSEO at `localhost`, a private network or a cloud metadata address, and it would fetch it. Every request is now checked against loopback, private, link-local, carrier-grade NAT and multicast ranges after DNS. The site you name and `--base` are still allowed when they are local. `--allow-private` (or `"allowPrivate": true`) lifts the guard for intranet sites.

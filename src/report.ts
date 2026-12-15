@@ -74,6 +74,7 @@ export function summarise(findings: Finding[], ctx: SiteContext, durationMs: num
   if (ctx.crawl.hitMax) partial.push(`crawl stopped at --max ${ctx.crawl.max} with ${ctx.crawl.queuedNotCrawled} queued URLs left`);
   if (ctx.crawl.sitemapTotal > ctx.crawl.sitemapSampled && ctx.crawl.mode === "discover") partial.push(`sampled ${ctx.crawl.sitemapSampled} of ${ctx.crawl.sitemapTotal} sitemap URLs`);
   if (ctx.crawl.linkCheckAborted) partial.push(ctx.crawl.linkCheckAborted);
+  if (ctx.crawl.timeLimitHit) partial.push(ctx.crawl.timeLimitHit);
   return {
     pages: ctx.pages.length,
     findings: findings.length,
