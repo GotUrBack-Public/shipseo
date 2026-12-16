@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
+
+The first stable release. The contract is now frozen: nothing in [`docs/CONTRACT.md`](docs/CONTRACT.md) (check ids, the finding shape, the result files, CLI commands, exit codes, `SHIPSEO_*` variables and the Action's inputs and outputs) changes before 2.0, and a test fails the build if any of it drifts.
+
+- The Action has a `v1` tag: `uses: nate-dawg-519/shipseo@v1` follows every 1.x release and runs the newest 1.x CLI. A full tag such as `@v1.0.0` still pins that exact CLI version, and `shipseo init` and `shipseo watch` still write the exact tag.
+- Proof on a site people know: the fix loop's one-line canonical fix for 11ty.dev (239 of 243 pages fixed, nothing else in the build changed) is open as [11ty/docs#2424](https://github.com/11ty/docs/pull/2424).
+- Everything below has been on `main` since 0.3.1, including the security fixes, which 0.3.1 on npm did not have. If you use 0.3.1, upgrade.
+
 
 - Sites hosted in a subfolder (GitHub Pages project sites such as `user.github.io/repo/`, or `/blog/` installs) no longer get false `sitemap.missing` and `ai.llms-txt-missing` findings. After the domain root, the crawler also looks for `sitemap.xml`, `sitemap_index.xml` and `llms.txt` in the folders above the start URL (up to three levels). `llmsTxt.url` records where llms.txt was found.
 

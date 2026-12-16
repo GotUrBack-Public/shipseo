@@ -198,7 +198,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
-      - uses: nate-dawg-519/shipseo@v0.3.1   # @v1 from the 1.0 release
+      - uses: nate-dawg-519/shipseo@v1   # every 1.x release; pin @v1.0.0 for an exact version
         with:
           url: https://your-site.com
           fail-on: high
@@ -378,11 +378,11 @@ One honest caveat: when you run the skills inside an AI coding agent, the agent 
 ## Roadmap
 
 - [x] 44 tested checks, the fix loop, Watch mode and deep mode (0.3)
-- [ ] First npm release, publishing from a tag, pinned Actions, Node 22+ (0.3.1, in progress)
-- [x] Search Console import, Chrome UX Report field data, trends since the last run (unreleased)
-- [ ] Scheduled runs that commit their history back to the repo, Search Console URL Inspection for key pages (0.4)
-- [ ] Content checks that need a model, such as intent match and duplicate paragraphs, behind a flag (0.5)
-- [ ] 1.0: the contract is frozen and `@v1` is tagged for the Action
+- [x] First npm release, publishing from a tag, pinned Actions, Node 22+ (0.3.1)
+- [x] Search Console import, Chrome UX Report field data, trends since the last run, AI search checks, the web checker (1.0)
+- [x] 1.0: the contract is frozen and `@v1` is tagged for the Action
+- [ ] Scheduled runs that commit their history back to the repo, Search Console URL Inspection for key pages (1.1)
+- [ ] Content checks that need a model, such as intent match and duplicate paragraphs, behind a flag (1.2)
 
 Not planned: backlinks, rank tracking, or anything that needs a paid API to be useful.
 
@@ -393,7 +393,7 @@ Bug reports, false positives, framework notes and new checks are all welcome, an
 ```bash
 git clone https://github.com/nate-dawg-519/shipseo.git && cd shipseo
 npm install
-npm test          # 112 tests against fixture sites served on localhost
+npm test          # 163 tests against fixture sites served on localhost
 npm run dev -- check https://example.com
 ```
 

@@ -46,9 +46,9 @@ The key that `diff` and `attempted.json` use is `"<id> <url>"` with the trailing
 
 ## CLI
 
-Commands: `check` (alias `crawl`), `recheck`, `diff`, `checks`, `connect`, `watch`, `init`, and the no-argument front door.
+Commands: `check` (alias `crawl`), `recheck`, `diff`, `trend`, `checks`, `connect`, `watch`, `init`, and the no-argument front door.
 
-`.shipseo.json` in the working directory supplies defaults for `url`, `out`, `max`, `concurrency`, `delay`, `profile`, `budget` and `failOn`. Flags win over the file. Keys may be added in a minor version, never renamed or removed.
+`.shipseo.json` in the working directory supplies defaults for `url`, `out`, `max`, `concurrency`, `delay`, `profile`, `budget`, `failOn`, `gsc`, `ignoreRobots` and `allowPrivate`. Flags win over the file. Keys may be added in a minor version, never renamed or removed.
 
 Exit codes: `0` success, `1` usage or internal error, `2` origin unreachable with nothing written.
 
@@ -62,7 +62,7 @@ Output files: `<out>/before.json` and `<out>/report.md` from `check`; `<out>/aft
 
 ## Network
 
-The crawler contacts only the target site, the `--base` origin, and the hosts of providers whose keys are set. This is enforced in code and listed in `context.crawl.allowedHosts`.
+The crawler contacts only the target site, the `--base` origin, the hosts of providers whose keys are set, and an off-site sitemap host named in robots.txt (for sitemap files only). This is enforced in code and listed in `context.crawl.allowedHosts`. Internal addresses (loopback, private, link-local, carrier-grade NAT, multicast) are refused after DNS unless they are the site or `--base` you named, or `--allow-private` is set. URLs that robots.txt disallows for ShipSEO are not fetched unless `--ignore-robots` is set.
 
 ## Environment variables
 

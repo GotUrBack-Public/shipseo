@@ -87,7 +87,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Pinned to this release. A floating @v1 tag arrives with 1.0.
+      # Pinned to this release. Use @v1 instead to follow every 1.x release.
       - uses: nate-dawg-519/shipseo@v${VERSION}
         with:
 ${withLines.join("\n")}

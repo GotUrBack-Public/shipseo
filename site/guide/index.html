@@ -55,7 +55,7 @@
   <div class="in">
     <a class="brand" href="../" aria-label="ShipSEO home">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M6 8v8"/><path d="M18 16V11a4 4 0 0 0-4-4h-3.5"/><path d="m12.5 4.5-2.5 2.5 2.5 2.5"/></svg>
-      ShipSEO <span class="tag">v0.3.1</span>
+      ShipSEO <span class="tag">v1.0.0</span>
     </a>
     <nav aria-label="Site">
       <a href="../">Home</a>
@@ -269,11 +269,11 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
-      - uses: nate-dawg-519/shipseo@v0.3.1
+      - uses: nate-dawg-519/shipseo@v1
         with:
           url: https://your-site.com
           fail-on: critical</pre><button class="copy" data-copy="w2">Copy</button></div>
-      <div class="note warn"><p><b>Before 1.0:</b> the <code>@v1</code> tag is created with the 1.0 release. Until then, pin a release tag such as <code>@v0.3.1</code>, as above; the Action then runs that exact CLI version.</p></div>
+      <div class="note"><p><b>Which tag:</b> <code>@v1</code> follows every 1.x release and runs the newest 1.x CLI, with no breaking changes before 2.0. To pin an exact version, use a release tag such as <code>@v1.0.0</code> (what <code>shipseo init</code> writes); the Action then runs that exact CLI version.</p></div>
       <h3 id="watch-inputs">Inputs and outputs</h3>
       <div class="tw"><table>
         <thead><tr><th>Input</th><th>Default</th><th>What it does</th></tr></thead>
@@ -292,7 +292,7 @@ jobs:
       <p>After a batch of fixes, refresh the baseline: run <code>npx shipseo check https://your-site.com</code> and commit the new <code>shipseo/before.json</code>.</p>
       <h3 id="previews">Deploy previews</h3>
       <p>On pull requests you usually want to check the preview, not production. Cloudflare Pages, Vercel and Netlify deploy actions all expose the preview URL as an output:</p>
-      <div class="code"><pre>      - uses: nate-dawg-519/shipseo@v0.3.1
+      <div class="code"><pre>      - uses: nate-dawg-519/shipseo@v1
         with:
           url: ${{ steps.deploy.outputs.url }}</pre></div>
     </section>
@@ -578,7 +578,7 @@ npm run dev -- check https://example.com</pre><button class="copy" data-copy="de
 
 <footer>
   <div class="in">
-    <span>ShipSEO, Apache 2.0 licence, v0.3.1. Made in Leeds.</span>
+    <span>ShipSEO, Apache 2.0 licence, v1.0.0. Made in Leeds.</span>
     <span class="right"><a href="https://github.com/nate-dawg-519/shipseo">Source</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/SECURITY.md">Security</a></span>
   </div>
 </footer>

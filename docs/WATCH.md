@@ -20,13 +20,13 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
-      - uses: nate-dawg-519/shipseo@v0.3.1
+      - uses: nate-dawg-519/shipseo@v1
         with:
           url: https://your-site.com
           fail-on: critical
 ```
 
-> **Before 1.0:** the `v1` tag is created with the 1.0 release. Until then, pin a release tag such as `@v0.3.1`, as above; the Action then runs that exact CLI version.
+> **Which tag:** `@v1` follows every 1.x release and runs the newest 1.x CLI, with no breaking changes before 2.0. To pin an exact version, use a release tag such as `@v1.0.0` (what `shipseo init` writes); the Action then runs that exact CLI version.
 
 `shipseo init https://your-site.com` writes this file, with the URL filled in, plus `.shipseo.json` holding the same defaults for local runs (`--fail-on high` and `--profile news` carry through). `shipseo watch` prints the block without writing anything.
 
@@ -35,7 +35,7 @@ jobs:
 On pull requests you usually want to check the preview build, not production. Most hosts expose the preview URL to Actions:
 
 ```yaml
-      - uses: nate-dawg-519/shipseo@v0.3.1
+      - uses: nate-dawg-519/shipseo@v1
         with:
           url: ${{ steps.deploy.outputs.url }}   # Cloudflare Pages, Vercel and Netlify deploy actions all set an output like this
 ```

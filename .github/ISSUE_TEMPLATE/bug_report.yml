@@ -32,7 +32,7 @@ body:
     attributes:
       label: ShipSEO version
       description: "`shipseo --help` prints it on the first line."
-      placeholder: "0.3.1"
+      placeholder: "1.0.0"
     validations:
       required: true
   - type: dropdown

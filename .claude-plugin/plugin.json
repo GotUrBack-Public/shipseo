@@ -1,6 +1,6 @@
 {
   "name": "shipseo",
-  "version": "0.3.1",
+  "version": "1.0.0",
   "description": "Fix-first technical SEO for Claude Code. Crawls a site, fixes titles, descriptions, canonicals, robots, sitemaps, structured data, links and AI crawler access in the repo, rebuilds, re-crawls to prove every fix, and opens one pull request with a before/after table. Node only, no Python, no browser.",
   "author": {
     "name": "nate-dawg-519",

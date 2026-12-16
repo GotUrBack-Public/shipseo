@@ -1,6 +1,6 @@
 name: Publish
 
-# Push a tag such as v0.3.1 on main, or publish a release with that tag from
+# Push a tag such as v1.0.0 on main, or publish a release with that tag from
 # the Releases page, to publish that version to npm.
 # Auth: npm trusted publishing (OIDC) once it is set up on npmjs.com,
 # otherwise the NPM_TOKEN secret. See docs/RELEASE.md.
