@@ -6,6 +6,11 @@ The first stable release. The contract is now frozen: nothing in [`docs/CONTRACT
 
 - The Action has a `v1` tag: `uses: nate-dawg-519/shipseo@v1` follows every 1.x release and runs the newest 1.x CLI. A full tag such as `@v1.0.0` still pins that exact CLI version, and `shipseo init` and `shipseo watch` still write the exact tag.
 - Proof on a site people know: the fix loop's one-line canonical fix for 11ty.dev (239 of 243 pages fixed, nothing else in the build changed) is open as [11ty/docs#2424](https://github.com/11ty/docs/pull/2424).
+- Releasing is one command and a tag: `npm run set-version -- X.Y.Z` sets the version everywhere it appears, a test fails CI if any copy is missed, and the Publish workflow now moves the `v1` tag after each release.
+- OpenSSF Scorecard runs weekly and on every push to `main`, with a badge in the README.
+- [docs/MAINTAINING.md](docs/MAINTAINING.md) sets out the weekly, release and quarterly routine. SUPPORT.md says when issues are read and what is out of scope; SECURITY.md gives fix targets (14 days for critical and high), explains what the hosted web checker sees, and says 0.x gets no fixes.
+- The contract has a Node.js policy: 1.x supports every line that is not yet end of life, from 22; a line that reaches end of life may be dropped in the next minor release.
+- Built with TypeScript 7 (development only; nothing changes for users).
 - Everything below has been on `main` since 0.3.1, including the security fixes, which 0.3.1 on npm did not have. If you use 0.3.1, upgrade.
 
 

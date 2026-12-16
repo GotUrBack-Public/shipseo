@@ -25,7 +25,8 @@
     "prepublishOnly": "npm run build && npm test",
     "prepare": "npm run build",
     "build:web": "tsc -p tsconfig.web.json",
-    "web": "SHIPSEO_WEB_NO_TURNSTILE=1 TRUST_PROXY_HOPS=0 tsx web/server.ts"
+    "web": "SHIPSEO_WEB_NO_TURNSTILE=1 TRUST_PROXY_HOPS=0 tsx web/server.ts",
+    "set-version": "node scripts/version.mjs"
   },
   "engines": {
     "node": ">=22"

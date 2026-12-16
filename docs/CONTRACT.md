@@ -72,6 +72,10 @@ The crawler contacts only the target site, the `--base` origin, the hosts of pro
 
 Inputs `url`, `fail-on`, `baseline`, `max`, `comment`, `version` and outputs `findings`, `new`, `fixed`, `report` are stable. `uses: nate-dawg-519/shipseo@v1` tracks the latest 1.x.
 
+## Node.js
+
+1.x supports every Node.js release line that is not yet end of life, starting from 22. When a line reaches end of life, the next minor release may stop supporting it, and the changelog says so. Node 22 reaches end of life in April 2027.
+
 ## Skills
 
 Skill names `shipseo`, `shipseo-audit`, `shipseo-fix`, `shipseo-verify` and the agent `shipseo-fixer` are stable. Their instructions may change freely.

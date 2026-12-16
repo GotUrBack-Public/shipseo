@@ -12,6 +12,7 @@ Free, open source technical SEO that fixes your site in its own repository, re-c
 [![npm](https://img.shields.io/npm/v/shipseo?color=1c7440&label=npm)](https://www.npmjs.com/package/shipseo)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522-1c7440)](https://nodejs.org/)
 [![Licence](https://img.shields.io/github/license/nate-dawg-519/shipseo?color=1c7440&label=licence)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nate-dawg-519/shipseo/badge)](https://scorecard.dev/viewer/?uri=github.com/nate-dawg-519/shipseo)
 [![Checks](https://img.shields.io/badge/checks-50%20tested-1c7440)](https://nate-dawg-519.github.io/shipseo/guide/#checks)
 [![Stars](https://img.shields.io/github/stars/nate-dawg-519/shipseo?style=flat&color=1c7440)](https://github.com/nate-dawg-519/shipseo/stargazers)
 
@@ -393,7 +394,7 @@ Bug reports, false positives, framework notes and new checks are all welcome, an
 ```bash
 git clone https://github.com/nate-dawg-519/shipseo.git && cd shipseo
 npm install
-npm test          # 163 tests against fixture sites served on localhost
+npm test          # 164 tests against fixture sites served on localhost
 npm run dev -- check https://example.com
 ```
 

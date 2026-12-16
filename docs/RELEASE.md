@@ -2,12 +2,14 @@
 
 ## Checklist
 
-1. `npm test` green, `npm run build` clean.
-2. Version in every place it appears: `package.json` (and `package-lock.json` via `npm install --package-lock-only`), `src/version.ts`, `.claude-plugin/plugin.json`, the four `skills/*/SKILL.md`, the footer of `site/index.html`, the header and footer of `site/guide/index.html`, `softwareVersion` in the home page JSON-LD, and the pinned `uses: nate-dawg-519/shipseo@vX.Y.Z` examples in `README.md`, `docs/WATCH.md`, `site/index.html` and `site/guide/index.html` (`shipseo init` and `shipseo watch` print the current version by themselves). `grep -rn "1\.0\.0" --include=*.json --include=*.ts --include=*.md --include=*.html . | grep -v node_modules` should list only those and the changelog.
-3. `CHANGELOG.md` has a `## X.Y.Z` heading for the version. The release notes on GitHub are taken from that section.
-4. Merge to `main`, then tag and push the tag: `git tag vX.Y.Z origin/main && git push origin vX.Y.Z`. Or, on GitHub, Releases, Draft a new release, type the new tag `vX.Y.Z` with target `main`, and publish it: that creates the tag, and the workflow fills in the notes from the changelog.
-5. The Publish workflow (`.github/workflows/publish.yml`) does the rest, in two jobs. **build** checks the tag, `package.json`, `src/version.ts` and the changelog agree and that the tag is on `main`, runs `npm ci`, audit, lint, tests and build with a read-only token, and packs the tarball. **publish** runs in the `release` environment, never installs or runs dependency code, publishes that tarball with provenance, then creates the GitHub release (or fills in the notes of one made on the Releases page). The Watch Action runs the CLI version that matches the tag users pin (`@v1.0.0` runs `shipseo@1.0.0`, `@v1` runs the newest 1.x), or the newest release when they use a branch.
-6. Move the `v1` tag (from 1.0.0 onwards) so `uses: nate-dawg-519/shipseo@v1` tracks the latest 1.x: `git tag -f v1 && git push -f origin v1`.
+1. Changes for users are written under `## Unreleased` in `CHANGELOG.md` as they land.
+2. `npm run set-version -- X.Y.Z`. It sets the version everywhere it appears (`package.json`, the lock file, `src/version.ts`, the plugin, the four skills, the issue forms and the website) and turns `## Unreleased` into `## X.Y.Z`. `tests/version.test.ts` fails CI if any copy is missed.
+3. Open a pull request, let CI pass, merge.
+4. Tag `main` and push the tag: `git tag vX.Y.Z origin/main && git push origin vX.Y.Z`. Or, on GitHub, Releases, Draft a new release, type the new tag `vX.Y.Z` with target `main`, and publish it.
+5. The Publish workflow (`.github/workflows/publish.yml`) does the rest, in two jobs. **build** checks the tag, `package.json`, `src/version.ts` and the changelog agree and that the tag is on `main`, runs `npm ci`, audit, lint, tests and build with a read-only token, and packs the tarball. **publish** runs in the `release` environment, never installs or runs dependency code, publishes that tarball with provenance, creates the GitHub release from the changelog section, and moves the major tag (`v1`) to the new release, so `uses: nate-dawg-519/shipseo@v1` runs the newest 1.x. `@v1.0.0` still runs exactly `shipseo@1.0.0`.
+6. Redeploy the web checker so it runs the new version: in Cloud Shell, `PROJECT=shipseo-check-1215 bash deploy/cloud-run/deploy.sh` from a fresh clone (about two minutes).
+
+Which number: a fix is a patch (1.0.1), anything new is a minor (1.1.0), and anything that breaks `docs/CONTRACT.md` is a major (2.0.0), which needs an issue first.
 
 To rehearse without publishing, run the Publish workflow by hand from the Actions tab with "dry-run" ticked (the default).
 
@@ -21,7 +23,3 @@ The workflow works with either of these. Trusted publishing is preferred: no lon
 ## Release notes
 
 The GitHub release for each version is the matching section of `CHANGELOG.md`, so write the notes there.
-
-## Release notes: 1.0.0 (template)
-
-The changelog section, plus: link to the first merged or open proof pull request on a site people recognise, the sentence "The contract is now frozen: nothing in `docs/CONTRACT.md` changes before 2.0", and whatever the first week of outside use changed.

@@ -5,4 +5,6 @@
 - **A check is wrong about my site.** Open a [false positive report](https://github.com/nate-dawg-519/shipseo/issues/new?template=false_positive.yml).
 - **Security problem.** Follow [SECURITY.md](SECURITY.md). Please do not open a public issue.
 
-ShipSEO is maintained in spare time, so replies can take a few days. Including the command you ran, the version (`shipseo --help` prints it) and the output makes a quick answer much more likely.
+ShipSEO is maintained by one person in spare time. Issues and Discussions are read once a week, usually on Monday, so expect a reply within about a week; security reports are handled faster (see [SECURITY.md](SECURITY.md)). False positive reports are fixed first, because a checker you cannot trust is worse than none.
+
+Out of scope, so they will be closed politely: help with a site's SEO strategy, keyword research, backlinks or rankings, and feature requests for paid-API-only features. Including the command you ran, the version (`shipseo --version` prints it) and the output makes a quick answer much more likely.
