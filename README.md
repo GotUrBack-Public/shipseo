@@ -12,10 +12,11 @@ Free, open source technical SEO that fixes your site in its own repository, re-c
 [![npm](https://img.shields.io/npm/v/shipseo?color=1c7440&label=npm)](https://www.npmjs.com/package/shipseo)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522-1c7440)](https://nodejs.org/)
 [![Licence](https://img.shields.io/github/license/nate-dawg-519/shipseo?color=1c7440&label=licence)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nate-dawg-519/shipseo/badge)](https://scorecard.dev/viewer/?uri=github.com/nate-dawg-519/shipseo)
 [![Checks](https://img.shields.io/badge/checks-50%20tested-1c7440)](https://nate-dawg-519.github.io/shipseo/guide/#checks)
 [![Stars](https://img.shields.io/github/stars/nate-dawg-519/shipseo?style=flat&color=1c7440)](https://github.com/nate-dawg-519/shipseo/stargazers)
 
-**[Website](https://nate-dawg-519.github.io/shipseo/)** · **[Guide](https://nate-dawg-519.github.io/shipseo/guide/)** · [Quick start](#quick-start) · [Install](#install) · [Checks](#what-it-checks) · [Proof](#proof-not-promises) · [FAQ](#faq)
+**[Website](https://nate-dawg-519.github.io/shipseo/)** · **[Check a site in your browser](https://nate-dawg-519.github.io/shipseo/check/)** · **[Guide](https://nate-dawg-519.github.io/shipseo/guide/)** · [Quick start](#quick-start) · [Install](#install) · [Checks](#what-it-checks) · [Proof](#proof-not-promises) · [FAQ](#faq)
 
 <sub>Works in <b>Claude Code</b>, <b>Cursor</b>, <b>Codex</b> and any agent that reads <code>SKILL.md</code>, plus a plain CLI and a GitHub Action.</sub>
 
@@ -77,6 +78,8 @@ npx shipseo check https://your-site.com
 60 pages, 14 findings (critical 1, high 4, medium 6, low 3), 9 safe fixes
 wrote shipseo/before.json and shipseo/report.md
 ```
+
+No Node? [Check a site in your browser](https://nate-dawg-519.github.io/shipseo/check/) instead: the same checks on up to 100 pages, free, no account.
 
 **Get the fixes as a pull request.** In your site's repository, in Claude Code, Cursor or Codex:
 
@@ -196,7 +199,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
-      - uses: nate-dawg-519/shipseo@v0.3.1   # @v1 from the 1.0 release
+      - uses: nate-dawg-519/shipseo@v1   # every 1.x release; pin @v1.0.0 for an exact version
         with:
           url: https://your-site.com
           fail-on: high
@@ -376,11 +379,11 @@ One honest caveat: when you run the skills inside an AI coding agent, the agent 
 ## Roadmap
 
 - [x] 44 tested checks, the fix loop, Watch mode and deep mode (0.3)
-- [ ] First npm release, publishing from a tag, pinned Actions, Node 22+ (0.3.1, in progress)
-- [x] Search Console import, Chrome UX Report field data, trends since the last run (unreleased)
-- [ ] Scheduled runs that commit their history back to the repo, Search Console URL Inspection for key pages (0.4)
-- [ ] Content checks that need a model, such as intent match and duplicate paragraphs, behind a flag (0.5)
-- [ ] 1.0: the contract is frozen and `@v1` is tagged for the Action
+- [x] First npm release, publishing from a tag, pinned Actions, Node 22+ (0.3.1)
+- [x] Search Console import, Chrome UX Report field data, trends since the last run, AI search checks, the web checker (1.0)
+- [x] 1.0: the contract is frozen and `@v1` is tagged for the Action
+- [ ] Scheduled runs that commit their history back to the repo, Search Console URL Inspection for key pages (1.1)
+- [ ] Content checks that need a model, such as intent match and duplicate paragraphs, behind a flag (1.2)
 
 Not planned: backlinks, rank tracking, or anything that needs a paid API to be useful.
 
@@ -391,7 +394,7 @@ Bug reports, false positives, framework notes and new checks are all welcome, an
 ```bash
 git clone https://github.com/nate-dawg-519/shipseo.git && cd shipseo
 npm install
-npm test          # 112 tests against fixture sites served on localhost
+npm test          # 164 tests against fixture sites served on localhost
 npm run dev -- check https://example.com
 ```
 

@@ -26,7 +26,7 @@ inputs:
     required: false
     default: "true"
   version:
-    description: shipseo npm version to run. "latest" means the version matching the tag you pinned (uses nate-dawg-519/shipseo@v0.3.1 runs 0.3.1), or the newest release when you use a branch.
+    description: shipseo npm version to run. "latest" means the version matching the tag you pinned (@v1.0.0 runs 1.0.0, @v1 runs the newest 1.x), or the newest release when you use a branch.
     required: false
     default: latest
 
@@ -63,7 +63,7 @@ runs:
       run: |
         set -euo pipefail
         # Run the CLI that matches the pinned action tag, so pinning the action pins the code it runs.
-        if [ "$VERSION" = "latest" ] && [[ "$ACTION_REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then VERSION="${BASH_REMATCH[1]}"; fi
+        if [ "$VERSION" = "latest" ] && [[ "$ACTION_REF" =~ ^v([0-9]+(\.[0-9]+\.[0-9]+)?)$ ]]; then VERSION="${BASH_REMATCH[1]}"; fi
         echo "Running shipseo@$VERSION"
         out="$(mktemp -d)"
         # Carry the committed run history (next to the baseline) into this run, so the report says what changed since last time.

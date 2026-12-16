@@ -59,6 +59,10 @@ A check only ships if it can say how to fix the problem and how to prove it is f
 - Do not change anything listed in [docs/CONTRACT.md](docs/CONTRACT.md) without a major version discussion.
 - Write in British English, in plain sentences. No em dashes.
 
+## Looking for something to do
+
+Issues labelled [good first issue](https://github.com/nate-dawg-519/shipseo/labels/good%20first%20issue) are small and well described. [help wanted](https://github.com/nate-dawg-519/shipseo/labels/help%20wanted) marks bigger ones the maintainer would welcome help with. How the project is run week to week is in [docs/MAINTAINING.md](docs/MAINTAINING.md).
+
 ## Licence of contributions
 
 By contributing you agree that your contribution is licensed under the project's licence (see [LICENSE](LICENSE)), as section 5 of the Apache License 2.0 sets out. You keep the copyright in your work.

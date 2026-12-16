@@ -14,7 +14,7 @@ It is called ShipSEO, it is Apache 2.0, it is Node only (no Python, no headless 
 
 I pointed it at 20 sites people here will recognise, 150 pages each, to see what breaks. Here is what came back. Everything below was checked by hand against the live site afterwards, and the full table is in the repo.
 
-**No `rel="canonical"` on almost any page:** gohugo.io, tailwindcss.com, 11ty.dev, docs.github.com, svelte.dev. All five are one line in one layout file. To prove that rather than claim it, I ran the full loop on 11ty.dev (re-crawled 11 December, 243 of 243 pages without one): one line in `base.njk` using the site's own `productionUrl` filter, local build re-crawled, 239 of 243 fixed and nothing else in the output changed. The PR is open here: [11TY PR LINK]
+**No `rel="canonical"` on almost any page:** gohugo.io, tailwindcss.com, 11ty.dev, docs.github.com, svelte.dev. All five are one line in one layout file. To prove that rather than claim it, I ran the full loop on 11ty.dev (re-crawled 11 December, 243 of 243 pages without one): one line in `base.njk` using the site's own `productionUrl` filter, local build re-crawled, 239 of 243 fixed and nothing else in the output changed. The PR is open here: https://github.com/11ty/docs/pull/2424
 
 **No XML sitemap at all:** svelte.dev, tailwindcss.com, docs.github.com. 404 on both standard paths and no `Sitemap:` line in robots.txt.
 
@@ -40,6 +40,8 @@ All four are fixed with tests in the version that is published; the numbers abov
 **What it is not.** It does technical SEO and AI crawler access: titles, descriptions, canonicals, robots, sitemaps, redirects, links, structured data, Open Graph, hreflang, image attributes, llms.txt. No keyword research, no backlinks, no content scoring. If you want Core Web Vitals, rankings or whether ChatGPT cites you, there is an optional mode that uses your own PageSpeed, DataForSEO or haimaker keys under a budget you set, and I will be upfront that one of those links is a referral link, marked as such, next to the plain one.
 
 **Privacy**, since someone will ask: it only ever contacts the site you point it at. There is an allowlist in front of every request, the report lists every host contacted, no telemetry, no account.
+
+**Try it without installing anything:** paste a URL into https://nate-dawg-519.github.io/shipseo/check/ (up to 100 pages, free, no account). The full fix loop needs the CLI and your coding agent.
 
 If you run one of the sites above and want the PR rather than the write-up, say so and I will open it.
 

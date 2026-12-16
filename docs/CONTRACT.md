@@ -46,9 +46,9 @@ The key that `diff` and `attempted.json` use is `"<id> <url>"` with the trailing
 
 ## CLI
 
-Commands: `check` (alias `crawl`), `recheck`, `diff`, `checks`, `connect`, `watch`, `init`, and the no-argument front door.
+Commands: `check` (alias `crawl`), `recheck`, `diff`, `trend`, `checks`, `connect`, `watch`, `init`, and the no-argument front door.
 
-`.shipseo.json` in the working directory supplies defaults for `url`, `out`, `max`, `concurrency`, `delay`, `profile`, `budget` and `failOn`. Flags win over the file. Keys may be added in a minor version, never renamed or removed.
+`.shipseo.json` in the working directory supplies defaults for `url`, `out`, `max`, `concurrency`, `delay`, `profile`, `budget`, `failOn`, `gsc`, `ignoreRobots` and `allowPrivate`. Flags win over the file. Keys may be added in a minor version, never renamed or removed.
 
 Exit codes: `0` success, `1` usage or internal error, `2` origin unreachable with nothing written.
 
@@ -62,7 +62,7 @@ Output files: `<out>/before.json` and `<out>/report.md` from `check`; `<out>/aft
 
 ## Network
 
-The crawler contacts only the target site, the `--base` origin, and the hosts of providers whose keys are set. This is enforced in code and listed in `context.crawl.allowedHosts`.
+The crawler contacts only the target site, the `--base` origin, the hosts of providers whose keys are set, and an off-site sitemap host named in robots.txt (for sitemap files only). This is enforced in code and listed in `context.crawl.allowedHosts`. Internal addresses (loopback, private, link-local, carrier-grade NAT, multicast) are refused after DNS unless they are the site or `--base` you named, or `--allow-private` is set. URLs that robots.txt disallows for ShipSEO are not fetched unless `--ignore-robots` is set.
 
 ## Environment variables
 
@@ -71,6 +71,10 @@ The crawler contacts only the target site, the `--base` origin, and the hosts of
 ## GitHub Action
 
 Inputs `url`, `fail-on`, `baseline`, `max`, `comment`, `version` and outputs `findings`, `new`, `fixed`, `report` are stable. `uses: nate-dawg-519/shipseo@v1` tracks the latest 1.x.
+
+## Node.js
+
+1.x supports every Node.js release line that is not yet end of life, starting from 22. When a line reaches end of life, the next minor release may stop supporting it, and the changelog says so. Node 22 reaches end of life in April 2027.
 
 ## Skills
 

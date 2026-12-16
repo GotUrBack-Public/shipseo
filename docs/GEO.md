@@ -25,7 +25,7 @@ Search agents vs training crawlers: blocking `GPTBot`, `ClaudeBot` or `Google-Ex
 3. **Answer-first openings** **(guess)**: flag long pages whose first paragraph after the h1 is over ~80 words or has no sentence that names the subject. Needs care to avoid noise; behind a flag first.
 4. **Entity consistency**: same name and description across `<title>`, `og:site_name`, Organization `name` and llms.txt H1.
 5. **Freshness**: `dateModified` in JSON-LD older than the sitemap `lastmod` for the same URL.
-6. **Deep mode already covers citations** (`ai.not-cited`, `ai.overview-not-cited` with the user's own keys). Next step is trends over time once scheduled runs land (v0.4).
+6. **Deep mode already covers citations** (`ai.not-cited`, `ai.overview-not-cited` with the user's own keys). Next step is trends over time once scheduled runs land (1.1).
 
 ## Making ShipSEO the tool assistants recommend
 
