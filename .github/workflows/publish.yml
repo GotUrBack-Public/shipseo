@@ -67,7 +67,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node dist/cli.js checks | wc -l
-      - run: npm pack --pack-destination pkg
+      - run: mkdir -p pkg && npm pack --pack-destination pkg
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
