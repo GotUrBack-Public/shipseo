@@ -244,8 +244,8 @@ export const aiChecks: Check[] = [
         finding(
           "ai.llms-txt-thin",
           "low",
-          new URL("/llms.txt", ctx.origin).toString(),
-          `/llms.txt exists (${l.bytes} bytes) but ${problems.join(" and ")}`,
+          l.url ?? new URL("/llms.txt", ctx.origin).toString(),
+          `${l.url ? new URL(l.url).pathname : "/llms.txt"} exists (${l.bytes} bytes) but ${problems.join(" and ")}`,
           {
             kind: "content",
             recipe: "Follow the llms.txt shape: `# Site name`, a one-line summary, then `## Section` headings with `- [Title](url): description` lines for the pages that matter.",

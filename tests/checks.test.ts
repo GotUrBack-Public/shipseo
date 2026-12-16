@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { allChecks, audit, type CrawlResult } from "../src/index.js";
+import { sitePrefixes } from "../src/crawler.js";
 import { badSite, goodSite } from "./fixtures/sites.js";
 import { page, serve, type Running } from "./helpers/server.js";
 
@@ -283,6 +284,31 @@ describe("edge cases", () => {
     } finally {
       await s.close();
     }
+  });
+
+  it("finds the sitemap and llms.txt of a site hosted in a subfolder", async () => {
+    const s = await serve((origin) => ({
+      "/proj/sitemap.xml": { body: `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/proj/</loc></url></urlset>`, headers: { "content-type": "application/xml" } },
+      "/proj/llms.txt": { body: `# Proj\n\n## Docs\n- [Home](${origin}/proj/): start\n` },
+      "/proj/": { body: `<html lang='en'><head><title>Project site in a subfolder</title><link rel="canonical" href="${origin}/proj/"></head><body><h1>x</h1></body></html>` },
+    }));
+    try {
+      const r = await audit({ url: s.origin + "/proj/", max: 5 });
+      const ids = r.findings.map((f) => f.id);
+      expect(ids).not.toContain("sitemap.missing");
+      expect(ids).not.toContain("ai.llms-txt-missing");
+      expect(r.context.sitemap.source).toBe(s.origin + "/proj/sitemap.xml");
+      expect(r.context.llmsTxt.url).toBe(s.origin + "/proj/llms.txt");
+    } finally {
+      await s.close();
+    }
+  });
+
+  it("sitePrefixes lists the folders above the start URL", () => {
+    expect(sitePrefixes(new URL("https://a.test/"))).toEqual([]);
+    expect(sitePrefixes(new URL("https://a.test/page.html"))).toEqual([]);
+    expect(sitePrefixes(new URL("https://a.test/shipseo/"))).toEqual(["/shipseo/"]);
+    expect(sitePrefixes(new URL("https://a.test/shipseo/guide/x.html"))).toEqual(["/shipseo/", "/shipseo/guide/"]);
   });
 
   it("ai.bots-blocked counts AI agents that inherit Disallow: / from the * group", async () => {
