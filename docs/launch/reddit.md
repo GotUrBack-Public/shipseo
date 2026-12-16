@@ -41,6 +41,8 @@ All four are fixed with tests in the version that is published; the numbers abov
 
 **Privacy**, since someone will ask: it only ever contacts the site you point it at. There is an allowlist in front of every request, the report lists every host contacted, no telemetry, no account.
 
+**Try it without installing anything:** paste a URL into https://nate-dawg-519.github.io/shipseo/check/ (up to 100 pages, free, no account). The full fix loop needs the CLI and your coding agent.
+
 If you run one of the sites above and want the PR rather than the write-up, say so and I will open it.
 
 ## Comments to expect

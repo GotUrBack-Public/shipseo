@@ -4,10 +4,10 @@
 
 - Sites hosted in a subfolder (GitHub Pages project sites such as `user.github.io/repo/`, or `/blog/` installs) no longer get false `sitemap.missing` and `ai.llms-txt-missing` findings. After the domain root, the crawler also looks for `sitemap.xml`, `sitemap_index.xml` and `llms.txt` in the folders above the start URL (up to three levels). `llmsTxt.url` records where llms.txt was found.
 
-Paste-a-URL web checker (`web/`, `site/check/`), switched off until it is deployed. See [docs/web-checker.md](docs/web-checker.md).
+Paste-a-URL web checker (`web/`, `site/check/`), live at [nate-dawg-519.github.io/shipseo/check/](https://nate-dawg-519.github.io/shipseo/check/). See [docs/web-checker.md](docs/web-checker.md).
 
 - `POST /check` runs the normal crawl with web limits (100 pages, 4 at a time, 45 seconds, 300 link checks, no paid providers) and streams progress as server-sent events. Cloudflare Turnstile, 3 checks an hour and 10 a day per visitor (counted by a salted hash, never the IP), 50 a day in all, a 15-minute report cache per site, two crawls at once, an opt-out list, and logs with counts only.
-- The site's new Check a site page renders the report as Ship today, Needs a decision and Passed, with a JSON download. It says it is not live yet until the API address is set.
+- The site's new Check a site page renders the report as Ship today, Needs a decision and Passed, with a JSON download. Until an API address is set it says the checker is not live, so a fork of the site cannot point at a server that is not there.
 - New public network mode (`new NetworkPolicy([], { publicOnly: true })`) for any shared server: the named site gets no exception from the internal-address check, only http and https on ports 80 and 443, and each socket connects to the address that was checked, so DNS rebinding cannot reach an internal address. Kept-alive connections use their own pool.
 - New crawl options: `honourRobotsOptOut` refuses the whole check when robots.txt disallows ShipSEO from the start URL (robots.txt is now fetched before any page), `timeLimitMs` stops the crawl and marks the report partial, and `maxLinkChecks` caps link status checks.
 - A Dockerfile (Node 26 LTS, runs as a non-root user) for Cloud Run or any container host, and `deploy/cloud-run/` scripts that keep it inside Google's free tier: one instance, no idle cost, image and upload clean-up, and a budget kill switch that turns billing off at 0.01.

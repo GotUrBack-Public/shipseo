@@ -28,6 +28,8 @@ Repo and the full twenty-site table: https://github.com/nate-dawg-519/shipseo
 
 The 11ty.dev pull request: https://github.com/11ty/docs/pull/2424
 
+Check your own site in the browser, no install: https://nate-dawg-519.github.io/shipseo/check/
+
 The write-up with every number and what was checked by hand: https://github.com/nate-dawg-519/shipseo/blob/main/docs/proof/20-sites.md
 
 ## Notes

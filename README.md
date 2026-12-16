@@ -15,7 +15,7 @@ Free, open source technical SEO that fixes your site in its own repository, re-c
 [![Checks](https://img.shields.io/badge/checks-50%20tested-1c7440)](https://nate-dawg-519.github.io/shipseo/guide/#checks)
 [![Stars](https://img.shields.io/github/stars/nate-dawg-519/shipseo?style=flat&color=1c7440)](https://github.com/nate-dawg-519/shipseo/stargazers)
 
-**[Website](https://nate-dawg-519.github.io/shipseo/)** · **[Guide](https://nate-dawg-519.github.io/shipseo/guide/)** · [Quick start](#quick-start) · [Install](#install) · [Checks](#what-it-checks) · [Proof](#proof-not-promises) · [FAQ](#faq)
+**[Website](https://nate-dawg-519.github.io/shipseo/)** · **[Check a site in your browser](https://nate-dawg-519.github.io/shipseo/check/)** · **[Guide](https://nate-dawg-519.github.io/shipseo/guide/)** · [Quick start](#quick-start) · [Install](#install) · [Checks](#what-it-checks) · [Proof](#proof-not-promises) · [FAQ](#faq)
 
 <sub>Works in <b>Claude Code</b>, <b>Cursor</b>, <b>Codex</b> and any agent that reads <code>SKILL.md</code>, plus a plain CLI and a GitHub Action.</sub>
 
@@ -77,6 +77,8 @@ npx shipseo check https://your-site.com
 60 pages, 14 findings (critical 1, high 4, medium 6, low 3), 9 safe fixes
 wrote shipseo/before.json and shipseo/report.md
 ```
+
+No Node? [Check a site in your browser](https://nate-dawg-519.github.io/shipseo/check/) instead: the same checks on up to 100 pages, free, no account.
 
 **Get the fixes as a pull request.** In your site's repository, in Claude Code, Cursor or Codex:
 
