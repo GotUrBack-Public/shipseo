@@ -109,7 +109,13 @@ jobs:
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish pkg/*.tgz --access public --provenance --ignore-scripts
+        run: |
+          set -euo pipefail
+          ls -laR pkg
+          tgz="$(find pkg -name 'shipseo-*.tgz' | head -n 1)"
+          [ -n "$tgz" ] || { echo "::error::No tarball in pkg/"; exit 1; }
+          # ./ makes npm read it as a file, never as a GitHub owner/repo shorthand.
+          npm publish "./$tgz" --access public --provenance --ignore-scripts
 
       - name: GitHub release from the changelog
         if: github.ref_type == 'tag'
