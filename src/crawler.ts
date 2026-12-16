@@ -213,6 +213,7 @@ async function loadSitemap(
   timeoutMs: number,
   log: (m: string) => void,
   policy?: NetworkPolicy,
+  prefixes: string[] = [],
 ): Promise<SitemapInfo> {
   // A sitemap is allowed to live on another host (robots.txt "Sitemap:" line, or a redirect to a CDN); Google follows both.
   // We follow it too, for the sitemap only, and the host shows up in "Hosts contacted".
@@ -227,7 +228,11 @@ async function loadSitemap(
     }
     return res;
   };
-  const candidates = [...robots.sitemaps, new URL("/sitemap.xml", origin).toString(), new URL("/sitemap_index.xml", origin).toString()];
+  // Root first, then the folders the site lives under (a GitHub Pages project site serves /repo/sitemap.xml).
+  const candidates = [
+    ...robots.sitemaps,
+    ...["/", ...prefixes].flatMap((dir) => [new URL(`${dir}sitemap.xml`, origin).toString(), new URL(`${dir}sitemap_index.xml`, origin).toString()]),
+  ];
   const tried: string[] = [];
   const statuses: Record<string, number> = {};
   const seen = new Set<string>();
@@ -295,6 +300,17 @@ async function pool<T>(items: T[], concurrency: number, fn: (item: T) => Promise
   await Promise.all(workers);
 }
 
+/**
+ * The folders above the start URL, shallowest first, root excluded: /shipseo/guide/ gives ["/shipseo/", "/shipseo/guide/"].
+ * A site hosted in a subfolder (GitHub Pages project sites, /blog/ installs) keeps its sitemap and llms.txt there.
+ */
+export function sitePrefixes(start: URL, limit = 3): string[] {
+  const segs = start.pathname.split("/").slice(1, -1).filter(Boolean);
+  const out: string[] = [];
+  for (let i = 1; i <= Math.min(segs.length, limit); i++) out.push(`/${segs.slice(0, i).join("/")}/`);
+  return out;
+}
+
 /** The other spellings of the origin that should all land on it in one hop. */
 function originVariants(origin: string): string[] {
   const u = new URL(origin);
@@ -358,17 +374,31 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
     );
   }
 
-  const llmsRes = await fetchFollowing(f, toFetch(new URL("/llms.txt", origin).toString()), ua, timeoutMs);
+  // llms.txt at the root first, then under the folder the site lives in.
+  const prefixes = sitePrefixes(start);
+  let llmsUrl = new URL("/llms.txt", origin).toString();
+  let llmsRes = await fetchFollowing(f, toFetch(llmsUrl), ua, timeoutMs);
+  const llmsOk = (r: FetchResult) => r.status === 200 && !/^\s*</.test(r.body);
+  for (const dir of prefixes) {
+    if (llmsOk(llmsRes)) break;
+    const u = new URL(`${dir}llms.txt`, origin).toString();
+    const r = await fetchFollowing(f, toFetch(u), ua, timeoutMs);
+    if (llmsOk(r)) {
+      llmsUrl = u;
+      llmsRes = r;
+    }
+  }
   const llmsBody = llmsRes.status === 200 ? llmsRes.body : "";
   const llmsTxt = {
-    found: llmsRes.status === 200 && !/^\s*</.test(llmsBody),
+    found: llmsOk(llmsRes),
     status: llmsRes.status,
+    url: llmsUrl,
     startsWithH1: /^\s*#\s+\S/.test(llmsBody),
     linkCount: (llmsBody.match(/\]\(https?:\/\//g) ?? []).length,
     bytes: llmsBody.length,
   };
 
-  const sitemap = await loadSitemap(f, robots, origin, fetchOrigin, ua, timeoutMs, log, policy);
+  const sitemap = await loadSitemap(f, robots, origin, fetchOrigin, ua, timeoutMs, log, policy, prefixes);
   progress(sitemap.found ? `sitemap: ${sitemap.urlCount} urls from ${sitemap.source}` : "sitemap: not found");
 
   const sitemapSet = new Set(sitemap.urls.map((u) => u.replace(/\/$/, "")));
