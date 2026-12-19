@@ -1,0 +1,11 @@
+# gitleaks config for the Security workflow and the optional pre-commit hook.
+# Starts from gitleaks' full default rule set; the allowlist below holds only the obviously fake keys the tests use.
+title = "ShipSEO"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake provider keys used by the test suite against a local fake API"
+paths = ['''^tests/''']
+regexes = ['''(crux|hm)-test-key-[0-9]+''']

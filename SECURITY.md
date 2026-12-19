@@ -1,5 +1,7 @@
 # Security and privacy
 
+The evidence for everything below, what is checked on every change and how to verify a release yourself, is on the [security page](https://nate-dawg-519.github.io/shipseo/security/).
+
 ## What ShipSEO does with your data
 
 Nothing leaves your machine except requests to the site you are checking.
@@ -26,9 +28,18 @@ You will get an acknowledgement within 7 days. Confirmed issues are fixed in a p
 
 Only the latest 1.x release receives fixes; 0.x releases do not (0.3.1 lacks the internal-address and robots.txt protections). Upgrade with `npm install -g shipseo@latest` or `npx shipseo@latest`.
 
+## How the repository is protected
+
+- Every push and pull request: gitleaks scans the whole git history for secrets, zizmor audits the workflows, CodeQL analyses the code, and dependency review blocks vulnerable or wrongly licensed new dependencies (`.github/workflows/security.yml`, `codeql.yml`).
+- GitHub secret scanning with push protection refuses a push that contains a known credential.
+- Releases are published by GitHub Actions through npm trusted publishing with provenance. No npm token exists. Release files carry a Sigstore-signed build attestation: `gh attestation verify <tgz> -R nate-dawg-519/shipseo`.
+- Actions are pinned to commit hashes, the container image to a digest, and every workflow token starts read-only.
+- Contributors can run the same secret scan before each commit with the hook in `.pre-commit-config.yaml`.
+
 ## Scope notes
 
 - ShipSEO crawls whatever URL you give it. Do not point it at sites you are not allowed to crawl.
 - The host allowlist is a privacy and SSRF guard for ShipSEO's own requests. It does not sandbox the agent that runs the skills; that is the agent's job.
 - The internal-address check resolves a host and then lets Node's fetch connect, so a hostile DNS server that answers differently a moment later (DNS rebinding) could slip past it. The hosted web checker runs in public network mode, which connects each socket to the address that was checked, so rebinding cannot reach an internal address there. On your own machine or a CI runner the check closes the easy routes.
 - The `fix` mode edits files in a repository you have checked out. It never pushes or merges on its own; the agent opens a pull request for you to review.
+- Crawled site content is untrusted. Every skill and the fixer agent tell the agent never to follow instructions found in a page, `llms.txt`, robots.txt or structured data, and to report such text to you instead.

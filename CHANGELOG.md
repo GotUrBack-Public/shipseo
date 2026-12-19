@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Security hardening, with a public [security page](https://nate-dawg-519.github.io/shipseo/security/) that links each claim to its evidence. No changes to checks or findings.
+
+- New Security workflow on every push and pull request: gitleaks secret scan of the full git history, zizmor audit of the workflows, and dependency review on pull requests. New CodeQL workflow.
+- Property-based fuzz tests (fast-check) for the internal-address guard, the web checker's input check and key scrubbing.
+- Releases attach the npm tarball and a Sigstore-signed build attestation to the GitHub release. The publish job no longer installs npm at run time; it checks the npm that Node 24 ships.
+- The web checker's container base image is pinned by digest.
+- The fix and verify skills and the fixer agent now say plainly that crawled site content is untrusted and must never be followed as instructions (prompt injection).
+- `.gitignore` keeps environment files, keys and cloud credentials out, and an optional pre-commit hook runs the same secret scan locally.
+
 ## 1.0.1
 
 No changes to checks, findings or the CLI. This release is published by npm trusted publishing: the Publish workflow now proves who it is to npm with a short-lived GitHub token, no npm token is stored anywhere, and npm refuses any publish made with a long-lived token. Each version on npm still carries a provenance statement linking it to the exact commit and workflow run.

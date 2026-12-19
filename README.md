@@ -13,6 +13,7 @@ Free, open source technical SEO that fixes your site in its own repository, re-c
 [![Node](https://img.shields.io/badge/node-%E2%89%A522-1c7440)](https://nodejs.org/)
 [![Licence](https://img.shields.io/github/license/nate-dawg-519/shipseo?color=1c7440&label=licence)](LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nate-dawg-519/shipseo/badge)](https://scorecard.dev/viewer/?uri=github.com/nate-dawg-519/shipseo)
+[![Security](https://github.com/nate-dawg-519/shipseo/actions/workflows/security.yml/badge.svg)](https://nate-dawg-519.github.io/shipseo/security/)
 [![Checks](https://img.shields.io/badge/checks-50%20tested-1c7440)](https://nate-dawg-519.github.io/shipseo/guide/#checks)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a-coffee-1c7440)](https://ko-fi.com/shipseo)
 [![Stars](https://img.shields.io/github/stars/nate-dawg-519/shipseo?style=flat&color=1c7440)](https://github.com/nate-dawg-519/shipseo/stargazers)
@@ -331,7 +332,7 @@ ShipSEO deliberately does one job. For keyword research, content strategy or loc
 
 ShipSEO only ever contacts the site you point it at, plus your local build if you pass `--base`. There is no telemetry, no analytics and no account, and nothing is sent to the authors. Every request goes through a host allowlist, so anything off-site is refused before it is sent and counted in the report, and so is any internal address you did not name yourself. Pages robots.txt disallows are skipped unless you pass `--ignore-robots`. Provider keys, if you add any, go to that provider alone and are scrubbed from every report, log and error.
 
-One honest caveat: when you run the skills inside an AI coding agent, the agent sends what it reads, crawl results included, to its model provider as part of your session. The CLI on its own sends nothing anywhere. Details are in [SECURITY.md](SECURITY.md).
+One honest caveat: when you run the skills inside an AI coding agent, the agent sends what it reads, crawl results included, to its model provider as part of your session. The CLI on its own sends nothing anywhere. Details are in [SECURITY.md](SECURITY.md), and the evidence for every security claim is on the [security page](https://nate-dawg-519.github.io/shipseo/security/).
 
 ## FAQ
 

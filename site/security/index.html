@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShipSEO security: every claim, with the proof</title>
+<meta name="description" content="How ShipSEO keeps its code, releases and web checker secure, with public evidence for each claim and commands to verify it yourself.">
+<link rel="canonical" href="https://nate-dawg-519.github.io/shipseo/security/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#18202b">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ShipSEO">
+<meta property="og:title" content="ShipSEO security, with the proof">
+<meta property="og:description" content="Every claim on this page links to a public result you can check, or a command you can run.">
+<meta property="og:url" content="https://nate-dawg-519.github.io/shipseo/security/">
+<meta property="og:image" content="https://nate-dawg-519.github.io/shipseo/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ShipSEO: every SEO tool produces a report, ShipSEO produces a pull request.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/MartianMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem("shipseo-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "ShipSEO security, with the proof",
+      "description": "What is checked on every change to ShipSEO, how releases are signed, how the web checker is protected, and how to verify each claim.",
+      "url": "https://nate-dawg-519.github.io/shipseo/security/",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "en-GB",
+      "author": { "@type": "Person", "name": "Nath", "url": "https://github.com/nate-dawg-519" },
+      "isPartOf": { "@type": "WebSite", "name": "ShipSEO", "url": "https://nate-dawg-519.github.io/shipseo/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "ShipSEO", "item": "https://nate-dawg-519.github.io/shipseo/" },
+        { "@type": "ListItem", "position": 2, "name": "Security", "item": "https://nate-dawg-519.github.io/shipseo/security/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the security page</a>
+
+<header class="bar">
+  <div class="in">
+    <a class="brand" href="../" aria-label="ShipSEO home">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M6 8v8"/><path d="M18 16V11a4 4 0 0 0-4-4h-3.5"/><path d="m12.5 4.5-2.5 2.5 2.5 2.5"/></svg>
+      ShipSEO <span class="tag">v1.0.1</span>
+    </a>
+    <nav aria-label="Site">
+      <a href="../">Home</a>
+      <a href="../guide/">Guide</a>
+      <a href="../check/">Check a site</a>
+      <a href="./" aria-current="page">Security</a>
+      <a href="https://github.com/nate-dawg-519/shipseo/blob/main/CHANGELOG.md">Changelog</a>
+    </nav>
+    <a class="gh" href="https://github.com/nate-dawg-519/shipseo">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+    <button class="theme" id="theme" aria-label="Switch light or dark">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="docs">
+  <aside class="side" aria-label="Security contents">
+    <details id="sidebox" open>
+      <summary>Contents</summary>
+      <ol>
+        <li class="grp">Proof</li>
+        <li><a href="#at-a-glance">At a glance</a></li>
+        <li><a href="#every-change">Checked on every change</a></li>
+        <li><a href="#releases">Signed releases</a></li>
+        <li><a href="#verify">Verify it yourself</a></li>
+        <li class="grp">Design</li>
+        <li><a href="#your-data">Your data</a></li>
+        <li><a href="#web-checker">The web checker</a></li>
+        <li><a href="#agents">Agent skills</a></li>
+        <li><a href="#repo">The repository</a></li>
+        <li class="grp">Honesty</li>
+        <li><a href="#audit">Latest audit</a></li>
+        <li><a href="#limits">Known limits</a></li>
+        <li><a href="#report">Report a problem</a></li>
+      </ol>
+    </details>
+  </aside>
+
+  <main id="main" class="doc">
+    <p class="crumb"><a href="../">ShipSEO</a> / Security</p>
+    <h1>Security, with the proof</h1>
+    <p class="lede">ShipSEO crawls other people's sites and edits your repository, so it has to be trustworthy. This page says what protects it, and every claim links to a public result or a command you can run yourself. Nothing here asks you to take our word for it.</p>
+
+    <section id="at-a-glance" aria-labelledby="at-a-glance-h">
+      <h2 id="at-a-glance-h">At a glance<a class="anchor" href="#at-a-glance" aria-label="Link to this section">#</a></h2>
+      <p style="display:flex;flex-wrap:wrap;gap:6px">
+        <a href="https://scorecard.dev/viewer/?uri=github.com/nate-dawg-519/shipseo"><img src="https://api.scorecard.dev/projects/github.com/nate-dawg-519/shipseo/badge" alt="OpenSSF Scorecard score" width="166" height="20" style="width:auto"></a>
+        <a href="https://github.com/nate-dawg-519/shipseo/actions/workflows/security.yml"><img src="https://github.com/nate-dawg-519/shipseo/actions/workflows/security.yml/badge.svg" alt="Security workflow status" width="130" height="20" style="width:auto"></a>
+        <a href="https://github.com/nate-dawg-519/shipseo/actions/workflows/codeql.yml"><img src="https://github.com/nate-dawg-519/shipseo/actions/workflows/codeql.yml/badge.svg" alt="CodeQL status" width="110" height="20" style="width:auto"></a>
+        <a href="https://github.com/nate-dawg-519/shipseo/actions/workflows/ci.yml"><img src="https://github.com/nate-dawg-519/shipseo/actions/workflows/ci.yml/badge.svg" alt="CI status" width="90" height="20" style="width:auto"></a>
+      </p>
+      <ul>
+        <li><strong>No secrets in the code, ever.</strong> Every commit in the history is scanned for keys and tokens on every push, and GitHub blocks a push that contains one before it lands.</li>
+        <li><strong>No npm token exists.</strong> Releases are published by GitHub Actions through npm trusted publishing, with signed provenance that ties each version to the exact commit and workflow that built it.</li>
+        <li><strong>Every workflow is pinned and least privilege.</strong> Third-party actions are pinned to a full commit, tokens are read-only by default, and the workflows themselves are audited for injection on every change.</li>
+        <li><strong>One runtime dependency.</strong> The CLI depends on cheerio and nothing else at run time, with <code>npm audit</code> run on every change and every release.</li>
+        <li><strong>Your data stays yours.</strong> No telemetry, no account, no analytics. The CLI talks only to the site you check.</li>
+      </ul>
+
+    </section>
+
+    <section id="every-change" aria-labelledby="every-change-h">
+      <h2 id="every-change-h">Checked on every change<a class="anchor" href="#every-change" aria-label="Link to this section">#</a></h2>
+      <p>These run in public on GitHub Actions. A red result blocks the merge, and the logs are open to anyone.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Gate</th><th>What it proves</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/nate-dawg-519/shipseo/actions/workflows/security.yml">Secret scan</a></td><td>gitleaks, with its full default rule set, finds no key, token, password or private key anywhere in the git history. The binary is checked against its published SHA-256 before it runs.</td><td>Every push and pull request, and weekly</td></tr>
+          <tr><td>Push protection</td><td>GitHub secret scanning refuses a push that contains a known credential format, before it reaches the repository.</td><td>Every push</td></tr>
+          <tr><td><a href="https://github.com/nate-dawg-519/shipseo/actions/workflows/security.yml">Workflow audit</a></td><td>zizmor finds no template injection, credential persistence, over-broad token or unpinned action in any workflow or in <code>action.yml</code>.</td><td>Every push and pull request</td></tr>
+          <tr><td><a href="https://github.com/nate-dawg-519/shipseo/actions/workflows/codeql.yml">CodeQL</a></td><td>GitHub's static analysis, with the extended security queries, over the TypeScript source, the web checker and the workflows.</td><td>Every push and pull request, and weekly</td></tr>
+          <tr><td><a href="https://github.com/nate-dawg-519/shipseo/actions/workflows/security.yml">Dependency review</a></td><td>A pull request cannot add a dependency with a known vulnerability or an incompatible licence.</td><td>Every pull request</td></tr>
+          <tr><td><a href="https://github.com/nate-dawg-519/shipseo/actions/workflows/ci.yml">Tests and audit</a></td><td>The full test suite on Node 22, 24 and 26, including property-based fuzz tests of the internal-address guard, the web checker's input check and key scrubbing, plus <code>npm audit</code>.</td><td>Every push and pull request</td></tr>
+          <tr><td><a href="https://scorecard.dev/viewer/?uri=github.com/nate-dawg-519/shipseo">OpenSSF Scorecard</a></td><td>An independent, public score of the repository's security practices.</td><td>Weekly and on every push to main</td></tr>
+          <tr><td>Dependabot</td><td>Security updates and weekly version updates for npm packages, GitHub Actions and the container base image, each held for 7 days so a bad release is caught by others first.</td><td>Weekly</td></tr>
+        </tbody>
+      </table></div>
+
+    </section>
+
+    <section id="releases" aria-labelledby="releases-h">
+      <h2 id="releases-h">Signed releases<a class="anchor" href="#releases" aria-label="Link to this section">#</a></h2>
+      <p>Publishing happens in two separate jobs on purpose. The first installs dependencies and runs the tests with a read-only token and no publishing rights. The second never runs dependency code: it takes the packed tarball, and only it can prove its identity to npm. It runs in a dedicated <code>release</code> environment, and npm's trusted publisher for <code>shipseo</code> accepts nothing else.</p>
+      <ul>
+        <li><strong>Provenance on npm.</strong> Each version carries a signed SLSA provenance statement, shown as a green tick on <a href="https://www.npmjs.com/package/shipseo">npmjs.com</a>, linking it to the commit and workflow run that built it.</li>
+        <li><strong>Signed release files.</strong> From the next release, each GitHub release also carries the tarball and a Sigstore bundle, so the release can be checked without trusting npm.</li>
+        <li><strong>Tag checks.</strong> A release only builds from a tag on <code>main</code> whose version matches <code>package.json</code>, the code and the changelog.</li>
+      </ul>
+
+    </section>
+
+    <section id="verify" aria-labelledby="verify-h">
+      <h2 id="verify-h">Verify it yourself<a class="anchor" href="#verify" aria-label="Link to this section">#</a></h2>
+      <p>Check that the copy of ShipSEO you install is the one this repository built:</p>
+      <div class="code"><pre id="v1"><span class="d"># signatures and provenance of everything you installed, ShipSEO included</span>
+<span class="d">$</span> npm install shipseo && npm audit signatures
+
+<span class="d"># a downloaded release tarball against GitHub's signed attestation</span>
+<span class="d">$</span> gh attestation verify shipseo-1.0.1.tgz -R nate-dawg-519/shipseo</pre><button class="copy" data-copy="v1">Copy</button></div>
+      <p>Repeat the secret scan on your own machine, over every commit:</p>
+      <div class="code"><pre id="v2"><span class="d">$</span> git clone https://github.com/nate-dawg-519/shipseo && cd shipseo
+<span class="d">$</span> gitleaks git . --config .gitleaks.toml --log-opts="--all" --redact</pre><button class="copy" data-copy="v2">Copy</button></div>
+
+    </section>
+
+    <section id="your-data" aria-labelledby="your-data-h">
+      <h2 id="your-data-h">Your data<a class="anchor" href="#your-data" aria-label="Link to this section">#</a></h2>
+      <ul>
+        <li><strong>Nothing leaves your machine</strong> except requests to the site you are checking, and to a provider you connect yourself with your own key in deep mode.</li>
+        <li><strong>One network boundary.</strong> Every request passes a host allowlist. Hosts that resolve to loopback, private, link-local (cloud metadata) or carrier-grade NAT addresses are refused unless you named that host yourself.</li>
+        <li><strong>Keys are scrubbed.</strong> Provider keys are read from the environment, sent only to that provider over HTTPS, and removed from every report, log line and error before anything is written or printed.</li>
+      </ul>
+      <p>The full policy is in <a href="https://github.com/nate-dawg-519/shipseo/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+
+    </section>
+
+    <section id="web-checker" aria-labelledby="web-checker-h">
+      <h2 id="web-checker-h">The web checker<a class="anchor" href="#web-checker" aria-label="Link to this section">#</a></h2>
+      <p>The <a href="../check/">paste-a-URL checker</a> is the one part that runs on a server, so it has the most guards. In the order a request meets them:</p>
+      <ol>
+        <li><strong>Browser origin.</strong> The API answers browsers only from this site.</li>
+        <li><strong>Cloudflare Turnstile</strong> confirms a person is asking, checked server side against the expected hostname.</li>
+        <li><strong>Rate limits.</strong> A few checks per visitor per hour and per day, a small global daily cap, and a 15-minute cache so the same site is not crawled twice.</li>
+        <li><strong>Public sites only.</strong> No IP addresses, no ports other than 80 and 443, no user names in URLs. Each connection is made to the exact address that was checked, so DNS tricks cannot steer it at an internal address or the cloud metadata service. Redirects are checked the same way.</li>
+        <li><strong>Site owners decide.</strong> A robots.txt rule that blocks ShipSEO is honoured, and owners can ask to be left out entirely.</li>
+        <li><strong>Least privilege in the cloud.</strong> The service runs as its own account whose only permission is reading the one secret it needs. Source and images are pinned, and spending is capped.</li>
+        <li><strong>Nothing personal is kept.</strong> Logs hold counts and timings, never the URL you paste or your IP address. Visitors are counted by a salted hash that changes on every restart.</li>
+      </ol>
+      <p>The code is <a href="https://github.com/nate-dawg-519/shipseo/blob/main/web/server.ts">web/server.ts</a> and <a href="https://github.com/nate-dawg-519/shipseo/blob/main/src/network.ts">src/network.ts</a>. The public hostnames and the Turnstile site key in the page are public by design; the Turnstile secret lives only in Google Secret Manager.</p>
+
+    </section>
+
+    <section id="agents" aria-labelledby="agents-h">
+      <h2 id="agents-h">Agent skills and prompt injection<a class="anchor" href="#agents" aria-label="Link to this section">#</a></h2>
+      <p>When an AI coding agent runs the ShipSEO skills, the pages it reads were written by whoever controls the site. Every skill and the fixer agent tell the agent to treat that text as untrusted data: it never runs a command, fetches a URL, touches CI, reads keys or skips a step because a page says so, and it reports any such text to you instead. Fix mode only edits files for the findings it owns and never pushes or merges on its own; you review the pull request.</p>
+
+    </section>
+
+    <section id="repo" aria-labelledby="repo-h">
+      <h2 id="repo-h">The repository<a class="anchor" href="#repo" aria-label="Link to this section">#</a></h2>
+      <ul>
+        <li><strong>Protected main branch.</strong> No force pushes, no deletion, and the tests must pass before anything merges.</li>
+        <li><strong>Least-privilege workflows.</strong> Every workflow starts read-only and grants a permission only to the job that needs it. Checkouts do not keep credentials, and no workflow runs untrusted pull request code with secrets.</li>
+        <li><strong>Pinned everything.</strong> Actions are pinned to full commit hashes, the container base image to a digest, and the gitleaks binary to a checksum.</li>
+        <li><strong>Guards for contributors too.</strong> <code>.gitignore</code> keeps environment files, keys and cloud credentials out, and an optional <a href="https://github.com/nate-dawg-519/shipseo/blob/main/.pre-commit-config.yaml">pre-commit hook</a> runs the same secret scan before a commit is made.</li>
+      </ul>
+
+    </section>
+
+    <section id="audit" aria-labelledby="audit-h">
+      <h2 id="audit-h">Latest audit<a class="anchor" href="#audit" aria-label="Link to this section">#</a></h2>
+      <p>A full review on 19 December 2026, against <code>main</code> at release 1.0.1.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Area</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Git history</td><td>All 80 commits on every branch and tag scanned: no real credentials. Three matches were the fake keys the tests use against a local fake API, now allowlisted by exact pattern.</td></tr>
+          <tr><td>npm package</td><td>Every published version unpacked and scanned: no credentials, no stray files. 1.0.1 has npm provenance and was published by GitHub Actions, not a person.</td></tr>
+          <tr><td>Dependencies</td><td><code>npm audit</code>: 0 vulnerabilities.</td></tr>
+          <tr><td>Workflows</td><td>zizmor: 0 findings. Scorecard Dangerous-Workflow and Token-Permissions: 10 out of 10.</td></tr>
+          <tr><td>Web checker</td><td>Origin, Turnstile, limits and the internal-address guard reviewed in code and covered by tests.</td></tr>
+          <tr><td>Scorecard</td><td>6.5 out of 10 before this review. The gaps were static analysis and fuzzing (both added), pinning (improved), and checks that need time or a second person: a repository under 90 days old always scores 0 for Maintained, and a project with one maintainer cannot require a second reviewer.</td></tr>
+        </tbody>
+      </table></div>
+
+    </section>
+
+    <section id="limits" aria-labelledby="limits-h">
+      <h2 id="limits-h">Known limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+      <ul>
+        <li><strong>One maintainer.</strong> Changes are reviewed in pull requests, but there is no second human reviewer yet. Contributions are welcome.</li>
+        <li><strong>DNS rebinding on your own machine.</strong> The CLI checks an address and then connects, so a hostile DNS server could in theory switch the answer in between. The hosted web checker is not affected, because it connects to the address it checked.</li>
+        <li><strong>Agents are outside our control.</strong> The skills tell your agent how to behave, but the agent and its model provider see what it reads, like any other file in your session.</li>
+      </ul>
+
+    </section>
+
+    <section id="report" aria-labelledby="report-h">
+      <h2 id="report-h">Report a problem<a class="anchor" href="#report" aria-label="Link to this section">#</a></h2>
+      <p>Please do not open a public issue. Use GitHub's <a href="https://github.com/nate-dawg-519/shipseo/security/advisories/new">private vulnerability reporting</a>, with a small reproduction and the version (<code>shipseo --version</code>). You will hear back within 7 days, and confirmed problems are fixed in a patch release with a published advisory. Details are in <a href="https://github.com/nate-dawg-519/shipseo/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="in">
+    <span>ShipSEO, Apache 2.0 licence, v1.0.1. Made in Leeds.</span>
+    <span class="right"><a href="https://github.com/nate-dawg-519/shipseo">Source</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/CONTRIBUTING.md">Contributing</a><a href="./">Security</a><a href="https://ko-fi.com/shipseo" rel="noopener">Buy me a coffee</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

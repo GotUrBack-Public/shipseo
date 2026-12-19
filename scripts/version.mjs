@@ -19,6 +19,7 @@ export const LOCATIONS = [
   [".github/ISSUE_TEMPLATE/false_positive.yml", [`placeholder: "${V}"`]],
   ["site/index.html", [`"softwareVersion": "${V}"`, `licence, v${V}\\. Made in Leeds`]],
   ["site/guide/index.html", [`<span class="tag">v${V}</span>`, `licence, v${V}\\. Made in Leeds`]],
+  ["site/security/index.html", [`<span class="tag">v${V}</span>`, `licence, v${V}\\. Made in Leeds`]],
   ["site/check/index.html", [`<span class="tag">v${V}</span>`, `ShipSEO/${V}; web checker`, `licence, v${V}\\. Made in Leeds`]],
 ];
 
