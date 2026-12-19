@@ -4,7 +4,7 @@ description: "Apply ShipSEO findings to a site's source code: locate where each 
 license: Apache-2.0
 metadata:
   author: nate-dawg-519
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # ShipSEO fix

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+No changes to checks, findings or the CLI. This release is published by npm trusted publishing: the Publish workflow now proves who it is to npm with a short-lived GitHub token, no npm token is stored anywhere, and npm refuses any publish made with a long-lived token. Each version on npm still carries a provenance statement linking it to the exact commit and workflow run.
+
 ## 1.0.0
 
 The first stable release. The contract is now frozen: nothing in [`docs/CONTRACT.md`](docs/CONTRACT.md) (check ids, the finding shape, the result files, CLI commands, exit codes, `SHIPSEO_*` variables and the Action's inputs and outputs) changes before 2.0, and a test fails the build if any of it drifts.

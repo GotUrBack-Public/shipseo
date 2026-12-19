@@ -17,8 +17,7 @@ To rehearse without publishing, run the Publish workflow by hand from the Action
 
 The workflow works with either of these. Trusted publishing is preferred: no long-lived secret to leak or rotate.
 
-- **First publish (once):** npm will only let you set up a trusted publisher for a package that already exists. Either publish 0.3.1 from your own machine (`npm login`, then `npm publish --access public` on a clean checkout of the tag), or create a granular access token on npmjs.com with publish rights and two-factor bypass, save it as an `NPM_TOKEN` secret of the `release` environment (Settings, Environments, release; the first Publish run creates the environment if it is missing), and push the tag. A repository secret also works, but an environment secret is only visible to the publish job.
-- **Trusted publishing (from then on):** on npmjs.com, package `shipseo`, Settings, Trusted Publisher, GitHub Actions: owner `nate-dawg-519`, repository `shipseo`, workflow `publish.yml`, environment `release`. Then delete the `NPM_TOKEN` secret and, under Publishing access, require two-factor and disallow tokens. Provenance statements are added automatically once the repository is public.
+- **Auth:** npm trusted publishing only (set up 19 Dec 2026, from 1.0.1). On npmjs.com, package `shipseo`, Settings, Trusted Publisher: GitHub Actions, owner `nate-dawg-519`, repository `shipseo`, workflow `publish.yml`, environment `release`, npm publish allowed. Publishing access requires two-factor and disallows tokens, so there is no npm token to leak. If the workflow file or the environment is ever renamed, update the trusted publisher first or the publish fails. Provenance statements are added automatically.
 
 ## Release notes
 
