@@ -8,3 +8,5 @@
 ShipSEO is maintained by one person in spare time. Issues and Discussions are read once a week, usually on Monday, so expect a reply within about a week; security reports are handled faster (see [SECURITY.md](SECURITY.md)). False positive reports are fixed first, because a checker you cannot trust is worse than none.
 
 Out of scope, so they will be closed politely: help with a site's SEO strategy, keyword research, backlinks or rankings, and feature requests for paid-API-only features. Including the command you ran, the version (`shipseo --version` prints it) and the output makes a quick answer much more likely.
+
+If ShipSEO helps you, you can [buy me a coffee](https://ko-fi.com/shipseo). It keeps the free web checker running.

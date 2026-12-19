@@ -14,6 +14,7 @@ Free, open source technical SEO that fixes your site in its own repository, re-c
 [![Licence](https://img.shields.io/github/license/nate-dawg-519/shipseo?color=1c7440&label=licence)](LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nate-dawg-519/shipseo/badge)](https://scorecard.dev/viewer/?uri=github.com/nate-dawg-519/shipseo)
 [![Checks](https://img.shields.io/badge/checks-50%20tested-1c7440)](https://nate-dawg-519.github.io/shipseo/guide/#checks)
+[![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a-coffee-1c7440)](https://ko-fi.com/shipseo)
 [![Stars](https://img.shields.io/github/stars/nate-dawg-519/shipseo?style=flat&color=1c7440)](https://github.com/nate-dawg-519/shipseo/stargazers)
 
 **[Website](https://nate-dawg-519.github.io/shipseo/)** · **[Check a site in your browser](https://nate-dawg-519.github.io/shipseo/check/)** · **[Guide](https://nate-dawg-519.github.io/shipseo/guide/)** · [Quick start](#quick-start) · [Install](#install) · [Checks](#what-it-checks) · [Proof](#proof-not-promises) · [FAQ](#faq)
@@ -408,6 +409,10 @@ If ShipSEO saved you an afternoon, a star helps other people find it.
     <img alt="Star history of ShipSEO" src="https://api.star-history.com/svg?repos=nate-dawg-519/shipseo&type=Date" width="600">
   </picture>
 </a>
+
+## Support ShipSEO
+
+ShipSEO is free and always will be, and the web checker runs at my own cost. If it saved you time, you can [buy me a coffee](https://ko-fi.com/shipseo). Stars, bug reports and pull requests help just as much.
 
 ## Licence
 
