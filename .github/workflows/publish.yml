@@ -2,12 +2,11 @@ name: Publish
 
 # Push a tag such as v1.0.0 on main, or publish a release with that tag from
 # the Releases page, to publish that version to npm.
-# Auth: npm trusted publishing (OIDC) once it is set up on npmjs.com,
-# otherwise the NPM_TOKEN secret. See docs/RELEASE.md.
+# Auth: npm trusted publishing (OIDC) only. No npm token is stored anywhere. See docs/RELEASE.md.
 #
 # Two jobs on purpose. "build" installs dependencies and runs their code (npm ci, tests, the build) with a
 # read-only token and no OIDC. "publish" never installs or runs dependency code: it takes the packed tarball,
-# and only it can mint the OIDC token that npm trusted publishing accepts, or see NPM_TOKEN.
+# and only it can mint the OIDC token that npm trusted publishing accepts.
 
 on:
   push:
@@ -80,7 +79,7 @@ jobs:
     needs: build
     if: github.ref_type == 'tag' || (inputs.dry-run == false && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    # Keep NPM_TOKEN as a secret of this environment (Settings > Environments > release), not of the whole repo.
+    # npm's trusted publisher for shipseo names this environment, so only this job can publish.
     environment: release
     permissions:
       contents: write # create the GitHub release
@@ -107,8 +106,6 @@ jobs:
           path: pkg
 
       - name: Publish to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
           ls -laR pkg
