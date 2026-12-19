@@ -7,7 +7,7 @@ export interface DiffResult {
   new: Finding[];
   /** New findings on a numeric boundary (title length, word count) within the flap margin. Not regressions. */
   borderline: Finding[];
-  /** Findings on pages the after-crawl did not fetch. Never counted as fixed. */
+  /** Findings the after-crawl could not test: pages it did not fetch or that were not 200, and probes it did not run. Never counted as fixed. */
   notRechecked: Finding[];
   attempted: number;
 }
@@ -71,6 +71,23 @@ export function diff(before: CrawlResult, after: CrawlResult, attempted: string[
     return b.root && b.host === originHost;
   };
 
+  // Findings from probes the after-crawl did not run (recheck --base skips origin variants and AI user-agent probes):
+  // their absence says nothing, so they are never counted as fixed.
+  const probeNotRun = (f: Finding) =>
+    (f.id === "http.origin-redirect" && !(after.context.originVariants?.length)) ||
+    (f.id === "ai.bots-blocked-at-edge" && after.context.uaProbe?.default === undefined);
+  // A page that is not 200 in the after-crawl cannot show its on-page findings, so a missing page is not a fixed page.
+  const afterStatus = new Map<string, number>();
+  for (const p of after.context.pages) {
+    afterStatus.set(trim(p.url), p.status);
+    afterStatus.set(trim(p.requestedUrl), p.status);
+  }
+  const pageBroke = (f: Finding) => {
+    if (f.id.startsWith("http.") || siteLevel(f)) return false;
+    const st = afterStatus.get(trim(f.url));
+    return st !== undefined && st !== 200;
+  };
+
   const fixed: Finding[] = [];
   const fixedElsewhere: Finding[] = [];
   const stillOpen: Finding[] = [];
@@ -82,7 +99,7 @@ export function diff(before: CrawlResult, after: CrawlResult, attempted: string[
       continue;
     }
     const pageSeen = afterPages.has(trim(f.url)) || afterRequested.has(trim(f.url)) || siteLevel(f);
-    if (!pageSeen) {
+    if (!pageSeen || probeNotRun(f) || pageBroke(f)) {
       notRechecked.push(f);
       continue;
     }
@@ -130,6 +147,6 @@ export function renderDiff(before: CrawlResult, after: CrawlResult, d: DiffResul
   table("Still open", d.stillOpen);
   table("New since the baseline", d.new, "> New findings after a fix usually mean the fix introduced a regression. Check these before merging.");
   table("Borderline (threshold noise, not regressions)", d.borderline, "> These sit within a few units of a length or word-count threshold and flipped without a content change.");
-  table("Not re-checked", d.notRechecked, "> Pages absent from the after-crawl. Re-run `recheck` without `--max`, or against the full `before.json`.");
+  table("Not re-checked", d.notRechecked, "> The re-check could not test these: the page was missing or not 200 in the after-crawl, or the probe (origin variants, AI user agents) does not run against a local build. Re-run `recheck` without `--max`, against the full `before.json`, or check them on the live site after deploy.");
   return lines.join("\n");
 }
