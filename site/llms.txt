@@ -17,4 +17,5 @@ The AI search checks cover robots.txt rules for AI search agents (OAI-SearchBot,
 
 - [Changelog](https://github.com/nate-dawg-519/shipseo/blob/main/CHANGELOG.md)
 - [20-site proof run](https://github.com/nate-dawg-519/shipseo/blob/main/docs/proof/20-sites.md): what it found on 20 public sites and what it got wrong
-- [Security and privacy](https://github.com/nate-dawg-519/shipseo/blob/main/SECURITY.md)
+- [Security, with the proof](https://nate-dawg-519.github.io/shipseo/security/): what is checked on every change, signed releases, the web checker's guards, and how to verify each claim
+- [Security policy](https://github.com/nate-dawg-519/shipseo/blob/main/SECURITY.md)

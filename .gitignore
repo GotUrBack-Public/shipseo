@@ -4,3 +4,18 @@ dist/
 *.log
 .DS_Store
 build/
+
+# Never commit credentials. GitHub push protection and the Security workflow (gitleaks) also block them.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+*-credentials.json
+*service-account*.json
+application_default_credentials.json
+.gcloud/
+.secrets/
