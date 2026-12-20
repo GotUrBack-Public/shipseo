@@ -50,6 +50,8 @@ const EXPECTED_ON_BAD = [
 ];
 
 const COVERED_ELSEWHERE = [
+  "sitemap.lastmod-format", // tests/everyone.test.ts
+  "sitemap.curly-quotes", // tests/everyone.test.ts
   "sitemap.missing",
   "sitemap.invalid",
   "http.mixed-host",

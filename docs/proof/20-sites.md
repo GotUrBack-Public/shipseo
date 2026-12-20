@@ -49,7 +49,7 @@ Each of these was checked by hand against the live site after the crawl.
 
 **One dead link in a site-wide element shows up on every page.** webflow.com links to `/customers/hunt-gather` (404) from 144 of 150 pages. squarespace.com links to `/preise`, the German pricing URL, from the footer of all 150 English pages; it redirects to `/pricing`. developer.mozilla.org's logo links to `/`, which redirects to `/en-US/`, on 149 pages. tailwindcss.com's nav links to `/docs`, which redirects to `/docs/installation/using-vite`, on 148 pages. None of these is serious on its own; all of them are one edit.
 
-**gov.uk's sitemap includes pages marked `noindex, nofollow`.** 31 of the 150 sampled URLs were employment tribunal decisions carrying a noindex robots meta tag while listed in the sitemap. Whichever is intended, the two disagree.
+**gov.uk's sitemap lists pages marked `noindex, nofollow`.** 31 of the 150 sampled URLs were employment tribunal decisions carrying a noindex robots meta tag while listed in the sitemap. The noindex is almost certainly intended, since tribunal decisions name individuals and are kept out of search results on purpose. So the sitemap is the bug: it should leave those pages out. (Corrected 20 December 2026 after feedback; the first version said only that the two disagreed.)
 
 **Nobody blocks AI crawlers.** 0 of 20 disallow GPTBot, ClaudeBot or PerplexityBot in robots.txt, and 0 of 20 serve those user agents a different home page from a browser. 10 of 20 publish an `llms.txt`.
 

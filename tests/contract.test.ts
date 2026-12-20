@@ -60,6 +60,8 @@ const RELEASED_CHECKS = [
   "ai.content-unstructured",
   "schema.org-no-sameas",
   "schema.article-incomplete",
+  "sitemap.lastmod-format",
+  "sitemap.curly-quotes",
 ];
 
 /** Deep provider ids are part of the contract too, even though they are not in allChecks. */

@@ -6,7 +6,7 @@
 
 ### Every SEO tool produces a report. ShipSEO produces a pull request.
 
-Free, open source technical SEO that fixes your site in its own repository, re-crawls the build to prove every fix, and opens one pull request you can merge.
+Free, open source technical SEO that fixes your site in its own repository, re-crawls the build to prove every fix, and opens one pull request you can merge. No code? The web checker gives you a plain-English to-do list for Wix, Squarespace, WordPress or Shopify instead.
 
 [![CI](https://github.com/nate-dawg-519/shipseo/actions/workflows/ci.yml/badge.svg)](https://github.com/nate-dawg-519/shipseo/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/shipseo?color=1c7440&label=npm)](https://www.npmjs.com/package/shipseo)
@@ -14,7 +14,7 @@ Free, open source technical SEO that fixes your site in its own repository, re-c
 [![Licence](https://img.shields.io/github/license/nate-dawg-519/shipseo?color=1c7440&label=licence)](LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nate-dawg-519/shipseo/badge)](https://scorecard.dev/viewer/?uri=github.com/nate-dawg-519/shipseo)
 [![Security](https://github.com/nate-dawg-519/shipseo/actions/workflows/security.yml/badge.svg)](https://nate-dawg-519.github.io/shipseo/security/)
-[![Checks](https://img.shields.io/badge/checks-50%20tested-1c7440)](https://nate-dawg-519.github.io/shipseo/guide/#checks)
+[![Checks](https://img.shields.io/badge/checks-52%20tested-1c7440)](https://nate-dawg-519.github.io/shipseo/guide/#checks)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a-coffee-1c7440)](https://ko-fi.com/shipseo)
 [![Stars](https://img.shields.io/github/stars/nate-dawg-519/shipseo?style=flat&color=1c7440)](https://github.com/nate-dawg-519/shipseo/stargazers)
 
@@ -31,6 +31,38 @@ Free, open source technical SEO that fixes your site in its own repository, re-c
 
 </div>
 
+## Who it is for
+
+There are two ways in, depending on how you edit your site.
+
+| You edit your site... | Use | What you get |
+|---|---|---|
+| **In a website builder or dashboard** (Wix, Squarespace, WordPress, Shopify, Webflow, GoDaddy): small businesses, tradespeople, charities, individuals | **[The web checker](https://nate-dawg-519.github.io/shipseo/check/)**. Paste your address; nothing to install | A to-do list in plain English, most important first, with steps for your builder. Where only your platform or web designer can fix something, a message ready to copy and send. Copy it or download it as text. |
+| **In code, in a Git repository** (Next.js, Astro, Hugo, Eleventy, Jekyll, plain HTML and so on): developers and agencies | **`/shipseo` in Claude Code, Cursor or Codex**, or the `shipseo` CLI | The fixes made in your source, proved by a re-crawl of the build, and opened as one pull request. A GitHub Action keeps them fixed. |
+
+The checks are the same 52 either way. Developers can get the plain list too: `shipseo check` writes `fixes.md` next to the report.
+
+## Works with
+
+What ShipSEO can do for each kind of site today. Every public website can be checked; the difference is how the fixes reach it.
+
+| Site built with | Check it | Plain-English steps | Fixes made for you (pull request) |
+|---|---|---|---|
+| **Wix** | Yes, detected automatically | Yes: SEO basics, redirects, alt text, robots.txt editor, business info | No: Wix sites have no repository. The steps say what to click, and what to send Wix support when only Wix can change it |
+| **Squarespace** | Yes, detected automatically | Yes: page SEO settings, URL mappings, alt text, AI crawler setting, business information | No, as for Wix |
+| **WordPress** | Yes, detected automatically, including Yoast SEO, Rank Math, All in One SEO and SEOPress | Yes, naming your SEO plugin's fields | Only for theme or site code kept in Git |
+| **Shopify** | Yes, detected automatically | Yes: search engine listings, Preferences, URL redirects, alt text | Only for a theme kept in Git (Shopify's GitHub integration) |
+| **Webflow**, **GoDaddy Website Builder** | Yes, detected automatically | Yes, for the most common fixes; general steps for the rest | No |
+| **Next.js, Astro, Nuxt, SvelteKit, Gatsby, Hugo, Eleventy, Jekyll, plain HTML, your own build** | Yes | Yes, general steps | **Yes**: the whole fix, rebuild, re-crawl and PR loop |
+| **Anything else** | Yes | General steps, plus a message to send whoever built it | If the source is in Git |
+
+| Also works with | |
+|---|---|
+| Agents | Claude Code, Cursor, Codex and any agent that reads `SKILL.md` |
+| CI | GitHub Actions (`uses: nate-dawg-519/shipseo@v1`) |
+| Data you already have, optional | Google Search Console export (`--gsc`), Chrome UX Report, PageSpeed Insights, DataForSEO; see `shipseo connect` |
+| Runs on | Node.js 22 or later on macOS, Linux, Windows and a Raspberry Pi. The web checker needs only a browser |
+
 ## The problem
 
 You run an SEO audit and get a list of 400 URLs. Then someone has to work out which template sets each title, change it, deploy, and check it actually worked. **That second half is the real work, and it is where most SEO advice goes to die.**
@@ -43,7 +75,7 @@ ShipSEO does the second half. Point it at your live site from inside the site's 
 
 ```mermaid
 flowchart LR
-    A["Crawl the live site<br/>50 tested checks"] --> B["Fix the source<br/>the template, not 150 pages"]
+    A["Crawl the live site<br/>52 tested checks"] --> B["Fix the source<br/>the template, not 150 pages"]
     B --> C["Build and re-crawl<br/>every URL, locally"]
     C -->|"still failing or<br/>something new broke"| B
     C -->|"all clear"| D["Open one PR<br/>before/after as its body"]
@@ -226,7 +258,7 @@ cp -r skills/* ~/.claude/skills/
 
 ## What it checks
 
-**50 checks, each with a test site that makes it fire and a clean one that keeps it quiet.** Every check only talks to your own site.
+**52 checks, each with a test site that makes it fire and a clean one that keeps it quiet.** Every check only talks to your own site.
 
 | Area | What it catches |
 |---|---|
@@ -241,11 +273,11 @@ cp -r skills/* ~/.claude/skills/
 | **International** | hreflang codes, self-reference, reciprocity and dead alternates (only on sites that use hreflang) |
 
 <details>
-<summary><b>All 50 check ids</b></summary>
+<summary><b>All 52 check ids</b></summary>
 
 <br>
 
-`http.not-200` `http.redirect-chain` `http.mixed-host` `http.origin-redirect` `title.missing` `title.duplicate` `title.length` `title.generic` `meta.description.missing` `meta.description.duplicate` `meta.description.length` `h1.missing` `h1.multiple` `canonical.missing` `canonical.relative` `canonical.mismatch` `robots.noindex-in-sitemap` `robots.blocked-in-sitemap` `robots.no-sitemap-directive` `robots.sitemap-404` `sitemap.missing` `sitemap.invalid` `sitemap.no-lastmod` `sitemap.orphan` `links.broken-internal` `links.redirected-internal` `schema.invalid-json` `schema.missing-context` `schema.home-missing-org` `og.missing` `og.image-unreachable` `html.lang-missing` `html.viewport-missing` `html.thin-server-html` `images.alt-missing` `images.dimensions-missing` `hreflang.invalid-code` `hreflang.no-self` `hreflang.not-reciprocal` `hreflang.target-not-200` `ai.bots-blocked` `ai.bots-blocked-at-edge` `ai.llms-txt-missing` `ai.llms-txt-thin` `ai.training-bots-blocked` `ai.pages-blocked-for-ai` `ai.snippet-blocked` `ai.content-unstructured` `schema.org-no-sameas` `schema.article-incomplete`
+`http.not-200` `http.redirect-chain` `http.mixed-host` `http.origin-redirect` `title.missing` `title.duplicate` `title.length` `title.generic` `meta.description.missing` `meta.description.duplicate` `meta.description.length` `h1.missing` `h1.multiple` `canonical.missing` `canonical.relative` `canonical.mismatch` `robots.noindex-in-sitemap` `robots.blocked-in-sitemap` `robots.no-sitemap-directive` `robots.sitemap-404` `sitemap.missing` `sitemap.invalid` `sitemap.no-lastmod` `sitemap.orphan` `sitemap.lastmod-format` `sitemap.curly-quotes` `links.broken-internal` `links.redirected-internal` `schema.invalid-json` `schema.missing-context` `schema.home-missing-org` `og.missing` `og.image-unreachable` `html.lang-missing` `html.viewport-missing` `html.thin-server-html` `images.alt-missing` `images.dimensions-missing` `hreflang.invalid-code` `hreflang.no-self` `hreflang.not-reciprocal` `hreflang.target-not-200` `ai.bots-blocked` `ai.bots-blocked-at-edge` `ai.llms-txt-missing` `ai.llms-txt-thin` `ai.training-bots-blocked` `ai.pages-blocked-for-ai` `ai.snippet-blocked` `ai.content-unstructured` `schema.org-no-sameas` `schema.article-incomplete`
 
 The [guide](https://nate-dawg-519.github.io/shipseo/guide/#checks) gives the severity, fix type and description of each, with a filter.
 
@@ -319,9 +351,9 @@ The report adds totals, top pages and *striking distance* queries (positions 8 t
 
 | | ShipSEO | Audit tools and SEO skill packs |
 |---|---|---|
-| **You get** | A pull request you can merge | A report, a score or advice |
+| **You get** | A pull request you can merge, or a plain-English to-do list for your website builder | A report, a score or advice |
 | **Checks its own work** | Yes. It rebuilds and re-crawls before opening anything | No |
-| **Every check tested** | 50, each with a fire and a silent fixture (132 tests) | Varies |
+| **Every check tested** | 52, each with a fire and a silent fixture (180+ tests) | Varies |
 | **Needs** | Node | Often Python, a headless browser, paid APIs |
 | **Your data goes to** | Your site only, enforced in code | Varies |
 | **Covers** | Technical SEO and AI crawler access. Search Console and real-user Vitals free; rankings and AI citations with your own keys | Often broader: keywords, content, local |
@@ -360,7 +392,7 @@ One honest caveat: when you run the skills inside an AI coding agent, the agent 
 <details>
 <summary><b>Do I need API keys or a paid SEO tool?</b></summary>
 
-<br>No. All 50 checks work with no keys. If you want Core Web Vitals, rankings or AI citations too, <code>shipseo connect</code> lists the providers it can use with a key you hold, what each costs, and lets you cap spend per run.
+<br>No. All 52 checks work with no keys. If you want Core Web Vitals, rankings or AI citations too, <code>shipseo connect</code> lists the providers it can use with a key you hold, what each costs, and lets you cap spend per run.
 
 </details>
 

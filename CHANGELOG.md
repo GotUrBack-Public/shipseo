@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+ShipSEO for everyone, not only developers, from launch feedback: most small businesses, trades and individuals edit their site in Wix, Squarespace, WordPress or Shopify and will never open a terminal.
+
+- Plain-English fixes. Every check now has a plain guide (`src/plain.ts`): what the problem is in everyday words, why it matters, who can fix it (you, your web designer, or your platform), and steps for Wix, Squarespace, WordPress, Shopify, Webflow and GoDaddy, with general steps for anything else. Where only the platform or a developer can fix it, there is a ready-to-send message with the evidence and the suggested fix.
+- The web checker shows those steps for each problem, lets the visitor pick their builder, and adds Copy to-do list and Download to-do list (.txt). The technical detail is still one click away.
+- `shipseo check` also writes `fixes.md`, the same to-do list, next to `report.md`. `--platform wix|squarespace|wordpress|shopify|webflow|godaddy|other` overrides detection.
+- Platform detection: each page records `platform` and, on WordPress, `seoPlugin` (Yoast SEO, Rank Math, All in One SEO, SEOPress). The web report carries the site's `platform` and `seoPlugin`.
+- Severity by context. `canonical.missing` is low when the site shows no parameter URLs, no http or www copy answering without a redirect, and no shared titles; medium otherwise, with the reason in the evidence. `hreflang.no-self` is now high: without a self-reference the whole set can be ignored.
+- Two new checks (52 in all): `sitemap.lastmod-format` (low) flags lastmod values that are not W3C Datetime, such as a time with no time zone; `sitemap.curly-quotes` (high in the markup, medium in URLs) flags curly quotes that a word processor put in the sitemap. `SitemapInfo.quality` records both.
+- The gov.uk line in [docs/proof/20-sites.md](docs/proof/20-sites.md) is corrected: the noindex on tribunal decisions is almost certainly intended, so the sitemap is the thing to fix.
+
 Security hardening, with a public [security page](https://nate-dawg-519.github.io/shipseo/security/) that links each claim to its evidence. No changes to checks or findings.
 
 - New Security workflow on every push and pull request: gitleaks secret scan of the full git history, zizmor audit of the workflows, and dependency review on pull requests. New CodeQL workflow.

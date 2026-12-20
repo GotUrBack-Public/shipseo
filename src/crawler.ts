@@ -200,6 +200,41 @@ function extractLocs(xml: string): string[] {
   return out;
 }
 
+/**
+ * W3C Datetime, the only format the sitemap protocol allows: YYYY, YYYY-MM, YYYY-MM-DD, or a date with a time,
+ * in which case the time zone (Z or +hh:mm) is required. "2026-12-01 10:00" and "2026-12-01T10:00:00" (no zone) are not valid.
+ */
+export const W3C_DATETIME = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d))?)?)?$/;
+
+/** Curly quotes a word processor or CMS put in place of straight ones. */
+const CURLY = /[\u201C\u201D\u2018\u2019]/;
+
+/** Looks for problems the sitemap still parses through: lastmod values in the wrong format and curly quotes. */
+function inspectSitemapXml(xml: string, file: string, acc: NonNullable<SitemapInfo["quality"]>): void {
+  const lm = /<lastmod>\s*([^<]*?)\s*<\/lastmod>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = lm.exec(xml))) {
+    if (W3C_DATETIME.test(m[1])) continue;
+    acc.lastmodInvalid++;
+    if (acc.lastmodExamples.length < 5 && !acc.lastmodExamples.includes(m[1])) acc.lastmodExamples.push(m[1]);
+  }
+  // Curly quotes inside a tag (xmlns=“...”, version=‘...’) make the XML invalid; inside <loc> they make a broken URL.
+  const tag = /<[^>]*>/g;
+  while ((m = tag.exec(xml))) {
+    if (!CURLY.test(m[0])) continue;
+    acc.curlyInMarkup++;
+    if (acc.curlyExamples.length < 3) acc.curlyExamples.push(m[0].slice(0, 120));
+    if (!acc.curlyFiles.includes(file)) acc.curlyFiles.push(file);
+  }
+  const loc = /<loc>([^<]*)<\/loc>/gi;
+  while ((m = loc.exec(xml))) {
+    if (!CURLY.test(m[1])) continue;
+    acc.curlyInLoc++;
+    if (acc.curlyExamples.length < 3) acc.curlyExamples.push(m[1].trim().slice(0, 120));
+    if (!acc.curlyFiles.includes(file)) acc.curlyFiles.push(file);
+  }
+}
+
 function countTag(xml: string, tag: string): number {
   return (xml.match(new RegExp(`<${tag}[\\s>]`, "gi")) ?? []).length;
 }
@@ -259,6 +294,8 @@ async function loadSitemap(
     if (!/<(urlset|sitemapindex)[\s>]/i.test(body)) return empty({ found: true, source: cand, error: "No <urlset> or <sitemapindex> root" });
     const urls = new Set<string>();
     let lastmod = 0;
+    const quality: NonNullable<SitemapInfo["quality"]> = { lastmodInvalid: 0, lastmodExamples: [], curlyInMarkup: 0, curlyInLoc: 0, curlyExamples: [], curlyFiles: [] };
+    inspectSitemapXml(body, cand, quality);
     if (/<sitemapindex/i.test(body)) {
       const children = extractLocs(body).slice(0, 20);
       log(`sitemap index with ${children.length} child sitemaps`);
@@ -268,13 +305,14 @@ async function loadSitemap(
         if (c.status === 200) {
           for (const u of extractLocs(c.body)) urls.add(swapOrigin(u, fetchOrigin, origin));
           lastmod += countTag(c.body, "lastmod");
+          inspectSitemapXml(c.body, child, quality);
         }
       }
     } else {
       for (const u of extractLocs(body)) urls.add(swapOrigin(u, fetchOrigin, origin));
       lastmod = countTag(body, "lastmod");
     }
-    return empty({ found: true, source: cand, valid: true, urls: [...urls], urlCount: urls.size, lastmodCount: lastmod });
+    return empty({ found: true, source: cand, valid: true, urls: [...urls], urlCount: urls.size, lastmodCount: lastmod, quality });
   }
   return empty({});
 }

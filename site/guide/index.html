@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ShipSEO guide: install, check, fix, watch and every check explained</title>
-<meta name="description" content="How to install ShipSEO, check a site, turn findings into a verified pull request, add it to CI, and what each of the 50 checks looks for.">
+<meta name="description" content="How to install ShipSEO, check a site, turn findings into a verified pull request, add it to CI, and what each of the 52 checks looks for.">
 <link rel="canonical" href="https://nate-dawg-519.github.io/shipseo/guide/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#18202b">
@@ -92,7 +92,7 @@
         <li class="grp">Reference</li>
         <li><a href="#cli">CLI commands and flags</a></li>
         <li><a href="#config">.shipseo.json</a></li>
-        <li><a href="#checks">All 50 checks</a></li>
+        <li><a href="#checks">All 52 checks</a></li>
         <li><a href="#findings">The finding format</a></li>
         <li><a href="#files">Output files</a></li>
         <li><a href="#frameworks">Frameworks</a></li>
@@ -114,14 +114,14 @@
       <a href="#quick-start"><b>Quick start</b><span>A report on any site in one command.</span></a>
       <a href="#fix"><b>Fix with a pull request</b><span>Let your coding agent ship the fixes, proven.</span></a>
       <a href="#watch"><b>Watch in CI</b><span>Catch SEO regressions on every pull request.</span></a>
-      <a href="#checks"><b>Check reference</b><span>All 50 checks, their severity and fix.</span></a>
+      <a href="#checks"><b>Check reference</b><span>All 52 checks, their severity and fix.</span></a>
     </div>
 
     <section id="overview" aria-labelledby="overview-h">
       <h2 id="overview-h">What ShipSEO does<a class="anchor" href="#overview" aria-label="Link to this section">#</a></h2>
       <p>ShipSEO is a free, open source technical SEO tool. It has two parts:</p>
       <ul>
-        <li><strong>A crawler and checker</strong> (the <code>shipseo</code> command). It crawls a live site from its sitemap and home page, runs 50 deterministic checks, and writes a report that leads with what you can fix today. It never changes anything.</li>
+        <li><strong>A crawler and checker</strong> (the <code>shipseo</code> command). It crawls a live site from its sitemap and home page, runs 52 deterministic checks, and writes a report that leads with what you can fix today. It never changes anything.</li>
         <li><strong>A set of agent skills</strong> for Claude Code, Cursor, Codex and any agent that reads <code>SKILL.md</code>. Given the site's repository, the agent finds where each problem is generated, fixes it there, rebuilds the site, re-crawls the build to prove the fix worked, and opens one pull request with the before and after.</li>
       </ul>
       <p>Most SEO tools stop at the report. The hard part is everything after: finding which template sets the title, changing it, deploying, and checking it worked. ShipSEO is built around that second half, with three rules:</p>
@@ -381,12 +381,12 @@ shipseo check https://your-site.com --no-deep      <span class="d"># local check
     </section>
 
     <section id="checks" aria-labelledby="checks-h">
-      <h2 id="checks-h">All 50 checks<a class="anchor" href="#checks" aria-label="Link to this section">#</a></h2>
+      <h2 id="checks-h">All 52 checks<a class="anchor" href="#checks" aria-label="Link to this section">#</a></h2>
       <p>Every check has a test site that makes it fire and a clean one that keeps it quiet. <span class="pill safe-yes">safe</span> means the fix cannot make rankings worse, so it is applied by default; the others go under <em>Needs a decision</em>. Title, description and thin-content checks skip <code>noindex</code> pages. hreflang checks only run on sites that use hreflang.</p>
       <div class="filter">
         <label for="q" class="mono" style="font-size:13px;color:var(--ink-3)">Filter</label>
         <input id="q" type="search" placeholder="Try canonical, sitemap, high, safe" autocomplete="off">
-        <output id="qn" for="q" aria-live="polite">50 checks</output>
+        <output id="qn" for="q" aria-live="polite">52 checks</output>
       </div>
       <div class="tw"><table id="checktable">
         <thead><tr><th>Check</th><th>Severity</th><th>Fix</th><th>Looks for</th></tr></thead>
@@ -404,7 +404,7 @@ shipseo check https://your-site.com --no-deep      <span class="d"># local check
           <tr id="check-meta.description.length"><td><code>meta.description.length</code><small class="area">Descriptions</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-no">decision</span></td><td>Description outside 50 to 160 characters.</td></tr>
           <tr id="check-h1.missing"><td><code>h1.missing</code><small class="area">Headings</small></td><td><span class="pill sev-medium">medium</span></td><td><span class="pill safe-yes">safe</span></td><td>No h1 on the page.</td></tr>
           <tr id="check-h1.multiple"><td><code>h1.multiple</code><small class="area">Headings</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-no">decision</span></td><td>More than one h1 on the page.</td></tr>
-          <tr id="check-canonical.missing"><td><code>canonical.missing</code><small class="area">Canonicals</small></td><td><span class="pill sev-medium">medium</span></td><td><span class="pill safe-yes">safe</span></td><td>No rel=canonical.</td></tr>
+          <tr id="check-canonical.missing"><td><code>canonical.missing</code><small class="area">Canonicals</small></td><td><span class="pill sev-medium">medium</span> <span class="pill sev-low">low</span></td><td><span class="pill safe-yes">safe</span></td><td>No rel=canonical. Low when the site has no parameter or duplicate URLs, medium when it does.</td></tr>
           <tr id="check-canonical.relative"><td><code>canonical.relative</code><small class="area">Canonicals</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-yes">safe</span></td><td>The canonical is a relative URL.</td></tr>
           <tr id="check-canonical.mismatch"><td><code>canonical.mismatch</code><small class="area">Canonicals</small></td><td><span class="pill sev-high">high</span></td><td><span class="pill safe-no">decision</span></td><td>The canonical loops, points at a non-200 page, or conflicts with the sitemap.</td></tr>
           <tr id="check-robots.noindex-in-sitemap"><td><code>robots.noindex-in-sitemap</code><small class="area">Indexing</small></td><td><span class="pill sev-critical">critical</span></td><td><span class="pill safe-no">decision</span></td><td>A page in the sitemap is marked noindex.</td></tr>
@@ -414,6 +414,8 @@ shipseo check https://your-site.com --no-deep      <span class="d"># local check
           <tr id="check-sitemap.missing"><td><code>sitemap.missing</code><small class="area">Indexing</small></td><td><span class="pill sev-high">high</span></td><td><span class="pill safe-yes">safe</span></td><td>No sitemap found.</td></tr>
           <tr id="check-sitemap.invalid"><td><code>sitemap.invalid</code><small class="area">Indexing</small></td><td><span class="pill sev-high">high</span></td><td><span class="pill safe-yes">safe</span></td><td>The sitemap is not valid XML or has no URLs.</td></tr>
           <tr id="check-sitemap.no-lastmod"><td><code>sitemap.no-lastmod</code><small class="area">Indexing</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-yes">safe</span></td><td>Sitemap entries have no lastmod date.</td></tr>
+          <tr id="check-sitemap.lastmod-format"><td><code>sitemap.lastmod-format</code><small class="area">Indexing</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-yes">safe</span></td><td>A lastmod date is not W3C Datetime, such as a time with no time zone. Search engines ignore it.</td></tr>
+          <tr id="check-sitemap.curly-quotes"><td><code>sitemap.curly-quotes</code><small class="area">Indexing</small></td><td><span class="pill sev-high">high</span> <span class="pill sev-medium">medium</span></td><td><span class="pill safe-yes">safe</span></td><td>Curly quotes in the sitemap, usually from a word processor. High when they sit in the markup and break the XML.</td></tr>
           <tr id="check-sitemap.orphan"><td><code>sitemap.orphan</code><small class="area">Indexing</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-yes">safe</span></td><td>An indexable page is linked but not in the sitemap (pagination excluded).</td></tr>
           <tr id="check-links.broken-internal"><td><code>links.broken-internal</code><small class="area">Links</small></td><td><span class="pill sev-high">high</span></td><td><span class="pill safe-yes">safe</span></td><td>Internal links that return 4xx or 5xx, with the cause and the live URL when the crawl can tell.</td></tr>
           <tr id="check-links.redirected-internal"><td><code>links.redirected-internal</code><small class="area">Links</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-yes">safe</span></td><td>Internal links that go through a redirect.</td></tr>
@@ -430,7 +432,7 @@ shipseo check https://your-site.com --no-deep      <span class="d"># local check
           <tr id="check-images.alt-missing"><td><code>images.alt-missing</code><small class="area">Page basics</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-yes">safe</span></td><td>Images with no alt attribute.</td></tr>
           <tr id="check-images.dimensions-missing"><td><code>images.dimensions-missing</code><small class="area">Page basics</small></td><td><span class="pill sev-low">low</span></td><td><span class="pill safe-yes">safe</span></td><td>Images with no width and height, which causes layout shift.</td></tr>
           <tr id="check-hreflang.invalid-code"><td><code>hreflang.invalid-code</code><small class="area">International</small></td><td><span class="pill sev-medium">medium</span></td><td><span class="pill safe-yes">safe</span></td><td>hreflang values that are not real codes, such as en-UK.</td></tr>
-          <tr id="check-hreflang.no-self"><td><code>hreflang.no-self</code><small class="area">International</small></td><td><span class="pill sev-medium">medium</span></td><td><span class="pill safe-yes">safe</span></td><td>A page in a hreflang set does not list itself.</td></tr>
+          <tr id="check-hreflang.no-self"><td><code>hreflang.no-self</code><small class="area">International</small></td><td><span class="pill sev-high">high</span></td><td><span class="pill safe-yes">safe</span></td><td>A page in a hreflang set does not list itself, so search engines may ignore the set.</td></tr>
           <tr id="check-hreflang.not-reciprocal"><td><code>hreflang.not-reciprocal</code><small class="area">International</small></td><td><span class="pill sev-high">high</span></td><td><span class="pill safe-yes">safe</span></td><td>Page A lists page B, but B does not list A.</td></tr>
           <tr id="check-hreflang.target-not-200"><td><code>hreflang.target-not-200</code><small class="area">International</small></td><td><span class="pill sev-high">high</span></td><td><span class="pill safe-yes">safe</span></td><td>A hreflang alternate does not return 200.</td></tr>
           <tr id="check-ai.bots-blocked"><td><code>ai.bots-blocked</code><small class="area">AI search</small></td><td><span class="pill sev-medium">medium</span></td><td><span class="pill safe-no">decision</span></td><td>robots.txt blocks an AI search or user-fetch agent (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, bingbot, Applebot and others) from the whole site, including through User-agent: *.</td></tr>

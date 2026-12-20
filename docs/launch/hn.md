@@ -18,7 +18,7 @@ ShipSEO is a Node crawler (no Python, no headless browser, one dependency) plus 
 
 Three things I think are worth your time:
 
-1. Every one of the 50 checks ships with a fixture that makes it fire and one that keeps it silent, and the finding format, check ids and CLI are frozen by a contract test. I wanted something you could build on without it moving.
+1. Every one of the 52 checks ships with a fixture that makes it fire and one that keeps it silent, and the finding format, check ids and CLI are frozen by a contract test. I wanted something you could build on without it moving.
 
 2. I ran it against 20 sites you know (nextjs.org, svelte.dev, tailwindcss.com, docs.github.com, stripe.com, gov.uk, MDN, Shopify, Squarespace, Webflow and so on), 150 pages each. Five of them have no rel=canonical on any page. Three have no sitemap. docs.github.com lists eight hreflang alternates on every English page and never the page itself. Nobody blocks AI crawlers. Full table and method here: https://github.com/nate-dawg-519/shipseo/blob/main/docs/proof/20-sites.md
 

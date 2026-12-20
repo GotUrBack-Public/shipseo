@@ -22,6 +22,10 @@ export type { GscData } from "./providers/gsc.js";
 export type { CruxData } from "./providers/crux.js";
 export { loadConfig, init, renderWorkflow, CONFIG_FILE, WORKFLOW_FILE } from "./config.js";
 export type { ShipseoConfig, InitOptions, InitResult } from "./config.js";
+export { plainFixes, plainGuide, plainGuideIds, renderPlainFixes, supportMessage, fixGuidesAsset, PRIORITY, WHO_LABEL } from "./plain.js";
+export type { PlainFix, PlainGuide, PlatformSteps, Who } from "./plain.js";
+export { PLATFORMS, detectPlatform, detectSeoPlugin, sitePlatform, platformLabel, isPlatform } from "./platform.js";
+export type { Platform } from "./platform.js";
 export * from "./types.js";
 
 import { VERSION } from "./version.js";

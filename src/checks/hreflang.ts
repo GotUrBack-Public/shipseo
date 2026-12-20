@@ -49,8 +49,9 @@ export const hreflangChecks: Check[] = [
           pageFinding(
             p,
             "hreflang.no-self",
-            "medium",
-            `Page lists ${p.hreflang.length} hreflang alternates but not itself`,
+            // Google's rule is that each page lists itself as well as every other version; without it the set can be ignored.
+            "high",
+            `Page lists ${p.hreflang.length} hreflang alternates but not itself, so search engines may ignore the whole set`,
             { kind: "metadata", recipe: "Every page in a hreflang set must include a self-referencing entry. Add this page's own URL with its own language code to its alternates.", safe: true },
             "Re-crawl: the page's hreflang set includes its own URL",
             { alternates: p.hreflang.slice(0, 20) },

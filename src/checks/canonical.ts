@@ -1,20 +1,48 @@
-import type { Check } from "../types.js";
-import { finding, pageFinding, htmlPages, trimUrl } from "./helpers.js";
+import type { Check, SiteContext } from "../types.js";
+import { finding, pageFinding, htmlPages, trimUrl, isPagination } from "./helpers.js";
+
+/**
+ * Whether the site gives search engines more than one URL for the same page: query-string or tracking variants
+ * among the crawled pages and links, an http or www copy that answers 200 instead of redirecting, or two pages
+ * with the same title. A missing canonical only matters much when one of these is true.
+ */
+export function duplicateRisk(ctx: SiteContext): string | null {
+  const pages = htmlPages(ctx);
+  const withQuery = (u: string) => {
+    try {
+      const q = new URL(u);
+      return q.search.length > 1 && !isPagination(u);
+    } catch {
+      return false;
+    }
+  };
+  const q = pages.find((p) => withQuery(p.url) || withQuery(p.requestedUrl)) ?? pages.find((p) => p.internalLinks.some(withQuery));
+  if (q) return "the site links to URLs with query strings";
+  const origin = trimUrl(ctx.origin);
+  if (ctx.originVariants.some((v) => v.status === 200 && v.hops === 0 && trimUrl(v.finalUrl) !== origin)) return "an http or www copy of the site answers without redirecting";
+  const titles = new Map<string, number>();
+  for (const p of pages) if (p.title) titles.set(p.title.trim().toLowerCase(), (titles.get(p.title.trim().toLowerCase()) ?? 0) + 1);
+  if ([...titles.values()].some((n) => n > 1)) return "some pages share a title, which often means duplicate pages";
+  return null;
+}
 
 export const canonicalChecks: Check[] = [
   {
     id: "canonical.missing",
     run(ctx) {
-      return htmlPages(ctx)
-        .filter((p) => !p.canonical)
-        .map((p) =>
+      const missing = htmlPages(ctx).filter((p) => !p.canonical);
+      if (!missing.length) return [];
+      // Severity by context: with no duplicate or parameter URLs in sight, Google picks the obvious URL anyway.
+      const risk = duplicateRisk(ctx);
+      return missing.map((p) =>
           pageFinding(
             p,
             "canonical.missing",
-            "medium",
-            "No rel=canonical link",
+            risk ? "medium" : "low",
+            risk ? `No rel=canonical link, and ${risk}` : "No rel=canonical link (low risk: no duplicate or parameter URLs were found)",
             { kind: "metadata", recipe: `Add <link rel="canonical" href="${p.url}"> (absolute, self-referencing).`, safe: true },
             "Re-crawl: canonical present and absolute",
+            { duplicateRisk: risk },
           ),
         );
     },

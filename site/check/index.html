@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-Uk4HrIn3dHv+trYxTld3x5AYaQExa7Edr02TuRg7+tk='; frame-src https://challenges.cloudflare.com; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Free SEO check: paste a URL, get a ShipSEO report</title>
-<meta name="description" content="Paste a web address and ShipSEO checks up to 100 pages for technical SEO and AI search problems, then tells you which fixes are safe to ship today. Free, no sign-up.">
+<meta name="description" content="Paste a web address and ShipSEO checks up to 100 pages for SEO and AI search problems, then gives you plain-English fixes for Wix, Squarespace, WordPress or Shopify. Free, no sign-up.">
 <link rel="canonical" href="https://nate-dawg-519.github.io/shipseo/check/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#18202b">
@@ -56,7 +56,7 @@
 <main id="main" class="doc solo">
   <p class="crumb">ShipSEO / check a site</p>
   <h1>Check a site</h1>
-  <p class="lede">Paste a web address. ShipSEO crawls up to 100 pages, runs every technical SEO and AI search check, and splits what it finds into fixes you can ship today and ones that need a decision.</p>
+  <p class="lede">Paste a web address. ShipSEO checks up to 100 pages for the problems that stop Google and AI assistants finding you, then gives you a plain-English to-do list with steps for Wix, Squarespace, WordPress, Shopify and more. No coding, no sign-up.</p>
 
   <form id="checkform" class="checkform" novalidate>
     <label for="url">Web address</label>
@@ -85,21 +85,37 @@
     <p id="rmeta" class="small"></p>
     <div class="tiles" id="tiles"></div>
     <p id="rpartial" class="note" hidden></p>
-    <div class="actions">
-      <button id="download" type="button" class="btn">Download report (JSON)</button>
-      <a class="btn ghost" href="../guide/#fix">Get the fixes as a pull request</a>
+    <div class="platformbar">
+      <label for="platform">Your site is built with</label>
+      <select id="platform">
+        <option value="">Not sure, show general steps</option>
+        <option value="wix">Wix</option>
+        <option value="squarespace">Squarespace</option>
+        <option value="wordpress">WordPress</option>
+        <option value="shopify">Shopify</option>
+        <option value="webflow">Webflow</option>
+        <option value="godaddy">GoDaddy Website Builder</option>
+        <option value="other">Something else, or hand-built</option>
+      </select>
+      <span id="pdetected" class="small" hidden>(detected automatically, change it if it is wrong)</span>
     </div>
-    <h3 id="g-ship">Ship today <span class="count" id="n-ship"></span></h3>
-    <p class="small">Fixes that cannot make rankings worse. ShipSEO can make these in your repository and prove each one.</p>
+    <p class="small">Every problem below comes with plain steps for your website builder, no coding needed. Where only your platform or web designer can fix it, there is a message ready to copy and send.</p>
+    <div class="actions">
+      <button id="copytodo" type="button" class="btn">Copy to-do list</button>
+      <button id="downloadtodo" type="button" class="btn ghost">Download to-do list (.txt)</button>
+      <button id="download" type="button" class="btn ghost">Download report (JSON)</button>
+    </div>
+    <h3 id="g-ship">Safe to fix today <span class="count" id="n-ship"></span></h3>
+    <p class="small">Adding what is missing or repairing what is broken. None of these can make your rankings worse.</p>
     <div id="list-ship" class="findings"></div>
     <h3 id="g-decide">Needs a decision <span class="count" id="n-decide"></span></h3>
-    <p class="small">Real problems where the right fix depends on what you want, such as which page should be canonical.</p>
+    <p class="small">Real problems where the right fix depends on what you want, such as which page should be the main one.</p>
     <div id="list-decide" class="findings"></div>
     <h3 id="g-passed">Passed <span class="count" id="n-passed"></span></h3>
     <p id="list-passed" class="passed"></p>
     <div class="note good">
-      <p><b>Want the fixes made for you?</b> Run <code>/shipseo</code> in Claude Code, Cursor or Codex inside your site's repository. It makes the safe fixes, rebuilds, re-crawls to prove each one, and opens one pull request.</p>
-      <p>Or check every page, not just 100: <code>npx shipseo check https://your-site.example</code></p>
+      <p><b>Made your changes?</b> Check the site again here to confirm each fix worked.</p>
+      <p><b>For developers:</b> if your site's code is in a Git repository, run <code>/shipseo</code> in Claude Code, Cursor or Codex. It makes the safe fixes, re-crawls to prove each one, and opens one pull request. To check every page, not just 100: <code>npx shipseo check https://your-site.example</code></p>
     </div>
     <p class="small support">ShipSEO is free, with no ads or tracking, and this checker runs at its maker's own cost. If the report helped, you can <a href="https://ko-fi.com/shipseo" rel="noopener">buy me a coffee</a>.</p>
   </section>

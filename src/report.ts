@@ -35,6 +35,8 @@ const LABELS: Record<string, string> = {
   "sitemap.invalid": "Sitemap is valid XML",
   "sitemap.no-lastmod": "Sitemap carries lastmod",
   "sitemap.orphan": "Every indexable page is in the sitemap",
+  "sitemap.lastmod-format": "Sitemap lastmod dates are W3C Datetime",
+  "sitemap.curly-quotes": "No curly quotes in the sitemap",
   "links.broken-internal": "No broken internal links",
   "links.redirected-internal": "No internal links through redirects",
   "schema.invalid-json": "All JSON-LD parses",

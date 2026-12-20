@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { detectPlatform, detectSeoPlugin } from "./platform.js";
 import type { JsonLdBlock, PageData } from "./types.js";
 
 export function normaliseUrl(href: string, base: string): string | null {
@@ -105,6 +106,9 @@ export function parsePage(html: string, finalUrl: string): Omit<
     (/squarespace\.com/.test(html) ? "Squarespace" : null) ??
     (/webflow\.com|data-wf-page/.test(html) ? "Webflow" : null);
 
+  const platform = detectPlatform(html, generator);
+  const seoPlugin = platform === "wordpress" ? detectSeoPlugin(html) : null;
+
   $("script, style, noscript, template, svg").remove();
   const bodyText = ($("main").length ? $("main") : $("body")).text().replace(/\s+/g, " ").trim();
   const wordCount = bodyText ? bodyText.split(" ").length : 0;
@@ -137,5 +141,7 @@ export function parsePage(html: string, finalUrl: string): Omit<
     wordCount,
     generator,
     framework,
+    platform,
+    seoPlugin,
   };
 }

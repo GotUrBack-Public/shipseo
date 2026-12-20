@@ -74,6 +74,10 @@ export interface PageData {
   generator: string | null;
   /** Framework or platform guess from the generator tag or HTML markers */
   framework: string | null;
+  /** Website builder or CMS, for plain-English fix steps. Absent on results from ShipSEO 1.0. */
+  platform?: import("./platform.js").Platform | null;
+  /** WordPress SEO plugin in use (Yoast SEO, Rank Math, All in One SEO, SEOPress) */
+  seoPlugin?: string | null;
   htmlBytes: number;
   inSitemap: boolean;
   error?: string;
@@ -105,6 +109,18 @@ export interface SitemapInfo {
   urlCount: number;
   /** Number of <lastmod> elements across the sitemap(s) */
   lastmodCount: number;
+  /** Problems the sitemap still parses through. Absent on results from ShipSEO 1.0. */
+  quality?: {
+    /** <lastmod> values that are not W3C Datetime (a time without a time zone is the usual one) */
+    lastmodInvalid: number;
+    lastmodExamples: string[];
+    /** Tags containing curly quotes, e.g. xmlns=“...”: the XML no longer parses for a strict reader */
+    curlyInMarkup: number;
+    /** <loc> values containing curly quotes */
+    curlyInLoc: number;
+    curlyExamples: string[];
+    curlyFiles: string[];
+  };
 }
 
 export interface OriginVariant {
