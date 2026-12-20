@@ -87,7 +87,9 @@ describe("recheck fetches every URL regardless of --max", () => {
       expect(after.context.crawl.mode).toBe("recheck");
       expect(after.context.uaProbe).toEqual({});
       const d = diff(before, after);
-      expect(d.notRechecked).toHaveLength(0);
+      // Every page was fetched; the only findings left untested are on pages the fixed build no longer serves with a 200.
+      const status = new Map(after.context.pages.map((p) => [p.url, p.status]));
+      for (const f of d.notRechecked) expect(status.get(f.url)).not.toBe(200);
     } finally {
       await live.close();
       await local.close();

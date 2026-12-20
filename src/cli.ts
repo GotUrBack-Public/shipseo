@@ -155,6 +155,10 @@ async function main() {
   const config = loadConfig(process.cwd());
   const outDir = typeof flags.out === "string" ? flags.out : (config.out ?? "shipseo");
 
+  if (flags.version || cmd === "version") {
+    process.stdout.write(`shipseo ${VERSION}\n`);
+    return;
+  }
   if (cmd === "help" || flags.help) {
     process.stdout.write(HELP);
     return;
