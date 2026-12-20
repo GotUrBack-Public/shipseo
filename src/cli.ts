@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { audit, OriginUnreachableError, VERSION, connectedDeepProviders, loadDotEnv, FileCache } from "./index.js";
 import { diff, renderDiff } from "./diff.js";
 import { renderReport } from "./report.js";
+import { renderPlainFixes } from "./plain.js";
+import { PLATFORMS, isPlatform } from "./platform.js";
 import { readHistory, recordRun, renderTimeline, trendBetween, HISTORY_FILE } from "./history.js";
 import type { CrawlResult } from "./types.js";
 import { NetworkPolicy, redact, redactKnownKeys } from "./network.js";
@@ -42,6 +44,8 @@ Options:
   --gsc <path>       Join a Search Console Performance export (.zip, folder or CSV) to the crawl. No API needed
   --no-deep          Skip connected providers, local crawl only
   --profile <name>   Threshold profile: default, or news (headline-length titles allowed)
+  --platform <name>  Plain-English steps in fixes.md for: wix, squarespace, wordpress, shopify, webflow, godaddy, other
+                     (detected automatically when left out)
   --full             Report lists every row instead of the first 25 per check
   --quiet            Phase lines only, no per-URL output
   --json             Print the result to stdout instead of writing files
@@ -218,6 +222,9 @@ The action keeps its baseline in shipseo/before.json in the repo, so the first r
     const url = rest[0] ?? config.url;
     if (!url) throw new Error(`Usage: shipseo ${cmd} <url>  (or set "url" in ${CONFIG_FILE} with shipseo init)`);
     const profileFlag = typeof flags.profile === "string" ? flags.profile : config.profile;
+    const platformFlag = flags.platform;
+    if (platformFlag !== undefined && !isPlatform(platformFlag)) throw new Error(`--platform must be one of: ${PLATFORMS.map((p) => p.id).join(", ")}`);
+    const platform = isPlatform(platformFlag) ? platformFlag : undefined;
     const opts = {
       url: url.startsWith("http") ? url : `https://${url}`,
       max: wholeNumber("max", flags.max ?? config.max, 1),
@@ -265,6 +272,9 @@ The action keeps its baseline in shipseo/before.json in the repo, so the first r
       if (previous) trend = trendBetween(previous, current);
     }
     writeFileSync(mdPath, scrub(renderReport(result, { full: Boolean(flags.full), trend })));
+    // fixes.md: the same findings as a plain-English to-do list for whoever edits the site in a browser.
+    const fixesPath = join(outDir, outName === "before" ? "fixes.md" : "fixes-after.md");
+    writeFileSync(fixesPath, scrub(renderPlainFixes(result, { platform })));
     const s = result.summary;
     progress("");
     progress(`${s.pages} pages, ${s.findings} findings (critical ${s.bySeverity.critical}, high ${s.bySeverity.high}, medium ${s.bySeverity.medium}, low ${s.bySeverity.low}), ${s.safeFixes} safe fixes`);
@@ -279,7 +289,7 @@ The action keeps its baseline in shipseo/before.json in the repo, so the first r
       }
     }
     if (trend) progress(`since last run (${trend.days}d): ${trend.findings.from} -> ${trend.findings.to} findings, ${trend.newKeys.length} new, ${trend.goneKeys.length} gone`);
-    progress(`wrote ${jsonPath} and ${mdPath}`);
+    progress(`wrote ${jsonPath}, ${mdPath} and ${fixesPath} (plain-English steps, no coding needed)`);
     return;
   }
 

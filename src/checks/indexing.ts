@@ -145,6 +145,56 @@ export const indexingChecks: Check[] = [
     },
   },
   {
+    id: "sitemap.lastmod-format",
+    run(ctx) {
+      const q = ctx.sitemap.quality;
+      if (!ctx.sitemap.valid || !q || q.lastmodInvalid === 0) return [];
+      const all = q.lastmodInvalid >= ctx.sitemap.lastmodCount;
+      return [
+        finding(
+          "sitemap.lastmod-format",
+          "low",
+          ctx.sitemap.source!,
+          `${all ? "Every" : `${q.lastmodInvalid} of ${ctx.sitemap.lastmodCount}`} <lastmod> value${q.lastmodInvalid === 1 ? " is" : "s are"} not in W3C Datetime format, e.g. "${q.lastmodExamples[0]}". Search engines ignore a lastmod they cannot read.`,
+          {
+            kind: "sitemap",
+            recipe: 'Write <lastmod> as a date (2026-12-20) or a full date and time with a time zone (2026-12-20T09:30:00+00:00 or 2026-12-20T09:30:00Z). A time with no time zone, or a space instead of the T, is not valid.',
+            safe: true,
+          },
+          "Re-crawl: every <lastmod> matches W3C Datetime",
+          { invalid: q.lastmodInvalid, lastmodCount: ctx.sitemap.lastmodCount, examples: q.lastmodExamples },
+        ),
+      ];
+    },
+  },
+  {
+    id: "sitemap.curly-quotes",
+    run(ctx) {
+      const q = ctx.sitemap.quality;
+      if (!ctx.sitemap.found || !q || q.curlyInMarkup + q.curlyInLoc === 0) return [];
+      const where = [
+        q.curlyInMarkup ? `${q.curlyInMarkup} tag${q.curlyInMarkup === 1 ? "" : "s"}` : "",
+        q.curlyInLoc ? `${q.curlyInLoc} URL${q.curlyInLoc === 1 ? "" : "s"}` : "",
+      ].filter(Boolean).join(" and ");
+      return [
+        finding(
+          "sitemap.curly-quotes",
+          // Curly quotes around an attribute make the file invalid XML; strict readers reject the whole sitemap.
+          q.curlyInMarkup ? "high" : "medium",
+          q.curlyFiles[0] ?? ctx.sitemap.source!,
+          `Curly quotes (“ ” ‘ ’) in ${where} of the sitemap, e.g. ${q.curlyExamples[0]}. XML needs straight quotes (" or ').`,
+          {
+            kind: "sitemap",
+            recipe: 'Replace every curly quote in the sitemap with a straight one ("), usually in the xmlns or version attributes. This happens when the file is edited or pasted through a word processor; edit it in a plain text editor or regenerate it.',
+            safe: true,
+          },
+          "Re-crawl: the sitemap contains no curly quotes and parses as XML",
+          { inMarkup: q.curlyInMarkup, inLoc: q.curlyInLoc, examples: q.curlyExamples, files: q.curlyFiles },
+        ),
+      ];
+    },
+  },
+  {
     id: "sitemap.orphan",
     run(ctx) {
       if (!ctx.sitemap.valid) return [];

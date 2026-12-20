@@ -26,7 +26,8 @@
     "prepare": "npm run build",
     "build:web": "tsc -p tsconfig.web.json",
     "web": "SHIPSEO_WEB_NO_TURNSTILE=1 TRUST_PROXY_HOPS=0 tsx web/server.ts",
-    "set-version": "node scripts/version.mjs"
+    "set-version": "node scripts/version.mjs",
+    "build:guides": "tsx scripts/fix-guides.ts"
   },
   "engines": {
     "node": ">=22"

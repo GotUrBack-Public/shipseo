@@ -77,33 +77,250 @@
       .sort(function (a, b) { return ORDER[a[0].severity] - ORDER[b[0].severity] || b.length - a.length; });
   };
 
-  var renderGroups = function (target, groups, origin) {
+  // Plain-English, per-platform fix steps (src/plain.ts, built into fix-guides.json). Fetched once, in the background.
+  var guides = null, guideWait = [];
+  fetch("../assets/fix-guides.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+    guides = g; guideWait.forEach(function (fn) { fn(); }); guideWait = [];
+  }, function () { guideWait.forEach(function (fn) { fn(); }); guideWait = []; });
+  var withGuides = function (fn) { if (guides) fn(); else guideWait.push(fn); };
+  var PRIORITY = { critical: "Fix now", high: "Important", medium: "Worth fixing", low: "Nice to have" };
+  var WHO = { you: "You can do this yourself", developer: "Ask your web designer or developer", platform: "Your platform controls this" };
+  var platformName = function (p) {
+    var list = (guides && guides.platforms) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === p) return list[i].label;
+    return "your website builder";
+  };
+  var HELP = {
+    wix: "https://support.wix.com/en/search?term=",
+    squarespace: "https://support.squarespace.com/hc/en-us/search?query=",
+    shopify: "https://help.shopify.com/en/search?q=",
+    webflow: "https://help.webflow.com/hc/en-us/search?query=",
+    wordpress: "https://wordpress.org/search/",
+  };
+  var helpUrl = function (p, phrase) {
+    var q = encodeURIComponent(phrase);
+    if (p === "wordpress") return HELP.wordpress + q + "/";
+    return (HELP[p] || "https://www.google.com/search?q=") + q;
+  };
+  var lowerFirst = function (t) { return t.charAt(0).toLowerCase() + t.slice(1); };
+
+  // Mirrors plainFixes() and supportMessage() in src/plain.ts.
+  var plainFix = function (fs, platform, report) {
+    var f = fs[0];
+    var g = guides && guides.guides[f.id];
+    var p = platform && platform !== "other" ? platform : null;
+    var ps = p && g && g.platforms ? g.platforms[p] : null;
+    var sev = fs.reduce(function (s, x) { return ORDER[x.severity] < ORDER[s] ? x.severity : s; }, f.severity);
+    var pages = fs.map(function (x) { return x.url; }).filter(function (u, i, a) { return a.indexOf(u) === i; });
+    var title = g ? g.title : f.id;
+    var plugin = report.seoPlugin || "Yoast SEO, Rank Math or All in One SEO";
+    var steps = ((ps && ps.steps) || (g && g.steps) || [f.fix.recipe]).map(function (s) { return s.replace(/\{seoPlugin\}/g, plugin); });
+    var host = new URL(report.origin).hostname;
+    var shown = pages.slice(0, 5);
+    var message = [
+      "Hello,", "",
+      "A free SEO check of " + host + " (ShipSEO) found a problem I cannot fix from my editor: " + lowerFirst(title) + ".", "",
+      "What it found: " + f.evidence,
+      "Affected: " + (pages.length === 1 ? shown[0] : pages.length + " pages, including:\n" + shown.map(function (u) { return "- " + u; }).join("\n")),
+      "Suggested fix: " + f.fix.recipe,
+      "Check id: " + f.id, "",
+      "Could you take a look, or tell me if there is a setting I can change myself?", "",
+      "Thank you",
+    ].join("\n");
+    return {
+      id: f.id, severity: sev, title: title, why: g ? g.why : "", who: (ps && ps.who) || (g && g.who) || "developer",
+      steps: steps, help: (ps && ps.help) || helpUrl(p, g ? g.search : f.id), pages: pages, evidence: f.evidence, recipe: f.fix.recipe, message: message,
+    };
+  };
+
+  var copyText = function (btn, text, label) {
+    var done = function () {
+      btn.textContent = "Copied"; btn.setAttribute("data-done", "");
+      setTimeout(function () { btn.textContent = label; btn.removeAttribute("data-done"); }, 1600);
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
+  };
+
+  // Ticks are kept in this browser only, per site and check.
+  var tickKey = function (report) { return "shipseo-done:" + new URL(report.origin).hostname; };
+  var loadTicks = function (report) { try { return JSON.parse(localStorage.getItem(tickKey(report)) || "{}"); } catch (e) { return {}; } };
+  var saveTicks = function (report, t) { try { localStorage.setItem(tickKey(report), JSON.stringify(t)); } catch (e) {} };
+
+  var renderGroups = function (target, groups, report, platform, onTick) {
+    var origin = report.origin;
     target.textContent = "";
     if (!groups.length) { target.appendChild(el("p", "small", "Nothing here.")); return; }
+    var ticks = onTick ? loadTicks(report) : null;
     groups.forEach(function (fs) {
-      var f = fs[0];
+      var x = plainFix(fs, platform, report);
       var d = el("details", "finding");
       var sum = el("summary");
-      sum.appendChild(el("span", "pill sev-" + f.severity, f.severity));
-      sum.appendChild(el("code", null, f.id));
-      sum.appendChild(el("span", "where", fs.length > 1 ? plural(fs.length, "page") : short(f.url, origin)));
+      if (onTick) {
+        var box = el("input", "tick");
+        box.type = "checkbox";
+        box.checked = !!ticks[x.id];
+        box.setAttribute("aria-label", "Done: " + x.title);
+        if (box.checked) d.classList.add("done");
+        box.addEventListener("click", function (e) { e.stopPropagation(); });
+        box.addEventListener("change", function () {
+          var t = loadTicks(report);
+          if (box.checked) t[x.id] = 1; else delete t[x.id];
+          saveTicks(report, t);
+          d.classList.toggle("done", box.checked);
+          onTick();
+        });
+        sum.appendChild(box);
+      }
+      sum.appendChild(el("span", "pill sev-" + x.severity, PRIORITY[x.severity]));
+      sum.appendChild(el("span", "ftitle", x.title));
+      sum.appendChild(el("span", "where", x.pages.length > 1 ? plural(x.pages.length, "page") : short(x.pages[0], origin)));
       d.appendChild(sum);
       var body = el("div", "fbody");
-      body.appendChild(el("p", null, f.evidence));
-      var fix = el("p");
-      fix.appendChild(el("b", null, "Fix: "));
-      fix.appendChild(document.createTextNode(f.fix.recipe));
-      body.appendChild(fix);
-      if (fs.length > 1) {
+      if (x.why) body.appendChild(el("p", null, x.why));
+      body.appendChild(el("p", "who who-" + x.who, WHO[x.who]));
+      var ol = el("ol", "steps");
+      x.steps.forEach(function (s) { ol.appendChild(el("li", null, s)); });
+      body.appendChild(ol);
+      var help = el("p", "small");
+      var a = el("a", null, platform && platform !== "other" ? "Can't find it? Search " + platformName(platform) + " help" : "Can't find it? Search for help");
+      a.href = x.help; a.rel = "noopener";
+      help.appendChild(a);
+      body.appendChild(help);
+      if (x.pages.length > 1) {
         var ul = el("ul", "urls");
-        fs.slice(0, 12).forEach(function (x) { ul.appendChild(el("li", null, short(x.url, origin))); });
-        if (fs.length > 12) ul.appendChild(el("li", "small", "and " + (fs.length - 12) + " more in the JSON download"));
+        x.pages.slice(0, 12).forEach(function (u) { ul.appendChild(el("li", null, short(u, origin))); });
+        if (x.pages.length > 12) ul.appendChild(el("li", "small", "and " + (x.pages.length - 12) + " more in the downloads"));
         body.appendChild(ul);
       }
+      if (x.who !== "you") {
+        var box = el("div", "code msg");
+        box.appendChild(el("span", "lang", "message to send"));
+        box.appendChild(el("pre", null, x.message));
+        var b = el("button", "copy", "Copy");
+        b.type = "button";
+        b.addEventListener("click", function () { copyText(b, x.message, "Copy"); });
+        box.appendChild(b);
+        body.appendChild(box);
+      }
+      var tech = el("details", "tech");
+      tech.appendChild(el("summary", null, "Technical details"));
+      var tp = el("p");
+      tp.appendChild(el("code", null, x.id));
+      tp.appendChild(document.createTextNode(" " + x.evidence));
+      tech.appendChild(tp);
+      var fix = el("p");
+      fix.appendChild(el("b", null, "Fix: "));
+      fix.appendChild(document.createTextNode(x.recipe));
+      tech.appendChild(fix);
+      body.appendChild(tech);
       d.appendChild(body);
       target.appendChild(d);
     });
   };
+
+  // The whole list as plain text, for pasting into notes, an email or a task app.
+  var todoText = function (report, platform) {
+    var host = new URL(report.origin).hostname;
+    var fixes = group(report.findings).map(function (fs) { return plainFix(fs, platform, report); })
+      .sort(function (a, b) { return ORDER[a.severity] - ORDER[b.severity] || b.pages.length - a.pages.length; });
+    var L = ["SEO to-do list for " + host, "Checked with ShipSEO " + report.shipseo + " on " + report.checkedAt.slice(0, 10)];
+    if (platform && platform !== "other") L.push("Steps for " + platformName(platform));
+    L.push("");
+    if (!fixes.length) { L.push("Nothing to fix. Well done."); return L.join("\n"); }
+    ["you", "developer", "platform"].forEach(function (who) {
+      var g = fixes.filter(function (f) { return f.who === who; });
+      if (!g.length) return;
+      L.push(WHO[who].toUpperCase(), "");
+      g.forEach(function (f) {
+        L.push("[ ] " + f.title + " (" + PRIORITY[f.severity] + (f.pages.length > 1 ? ", " + f.pages.length + " pages" : "") + ")");
+        if (f.why) L.push("    Why: " + f.why);
+        f.steps.forEach(function (s, i) { L.push("    " + (i + 1) + ". " + s); });
+        L.push("    Where: " + f.pages.slice(0, 10).join(", ") + (f.pages.length > 10 ? " and " + (f.pages.length - 10) + " more" : ""));
+        L.push("    Help: " + f.help);
+        if (who !== "you") { L.push("    Message to send:"); f.message.split("\n").forEach(function (m) { L.push("      " + m); }); }
+        L.push("");
+      });
+    });
+    L.push("When you have made the changes, check the site again at https://nate-dawg-519.github.io/shipseo/check/ to confirm each one.");
+    return L.join("\n");
+  };
+
+  var currentPlatform = null;
+  // The visitor's two answers, remembered in this browser so a second check needs no clicks.
+  var answer = function (name) { var c = form.querySelector('input[name="' + name + '"]:checked'); return c ? c.value : ""; };
+  try {
+    var saved = JSON.parse(localStorage.getItem("shipseo-ask") || "{}");
+    ["how", "want"].forEach(function (k) {
+      var r = saved[k] !== undefined && form.querySelector('input[name="' + k + '"][value="' + saved[k] + '"]');
+      if (r) r.checked = true;
+    });
+  } catch (e) {}
+  var view = answer("want") || "todo";
+
+  var updateProgress = function (report, total) {
+    var t = loadTicks(report);
+    var done = Object.keys(t).filter(function (id) { return report.findings.some(function (f) { return f.id === id; }); }).length;
+    $("todocount").textContent = total ? done + " of " + total + " done" : "Nothing to do";
+    $("todobar").style.width = total ? Math.round((done / total) * 100) + "%" : "100%";
+  };
+
+  var paintTodo = function (report) {
+    var groups = group(report.findings);
+    var list = $("todolist");
+    list.textContent = "";
+    var total = groups.length;
+    var tick = function () { updateProgress(report, total); };
+    if (!total) list.appendChild(el("p", null, "Nothing to fix. Well done."));
+    ["you", "developer", "platform"].forEach(function (who) {
+      var mine = groups.filter(function (fs) { return plainFix(fs, currentPlatform, report).who === who; });
+      if (!mine.length) return;
+      var h = el("h3", null, WHO[who]);
+      h.appendChild(el("span", "count", plural(mine.length, "thing")));
+      list.appendChild(h);
+      var box = el("div", "findings");
+      list.appendChild(box);
+      renderGroups(box, mine, report, currentPlatform, tick);
+    });
+    tick();
+  };
+
+  var paint = function (report) {
+    $("todo").hidden = view !== "todo";
+    $("tech").hidden = view === "todo";
+    $("switchview").textContent = view === "todo" ? "Show the full technical report" : "Show the simple to-do list";
+    if (view === "todo") return paintTodo(report);
+    var safe = report.findings.filter(function (f) { return f.fix.safe; });
+    var decide = report.findings.filter(function (f) { return !f.fix.safe; });
+    var gs = group(safe), gd = group(decide);
+    $("n-ship").textContent = plural(gs.length, "issue");
+    $("n-decide").textContent = plural(gd.length, "issue");
+    renderGroups($("list-ship"), gs, report, currentPlatform);
+    renderGroups($("list-decide"), gd, report, currentPlatform);
+  };
+
+  $("switchview").addEventListener("click", function () {
+    view = view === "todo" ? "tech" : "todo";
+    if (lastReport) paint(lastReport);
+  });
+
+  $("platform").addEventListener("change", function () {
+    currentPlatform = this.value || null;
+    $("pdetected").hidden = true;
+    if (lastReport) paint(lastReport);
+  });
+  $("copytodo").addEventListener("click", function () {
+    if (lastReport) copyText(this, todoText(lastReport, currentPlatform), "Copy to-do list");
+  });
+  $("downloadtodo").addEventListener("click", function () {
+    if (!lastReport) return;
+    var blob = new Blob([todoText(lastReport, currentPlatform) + "\n"], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "seo-to-do-" + new URL(lastReport.origin).hostname + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
 
   var render = function (report, cached, ageS) {
     lastReport = report;
@@ -132,17 +349,17 @@
     if (report.crawl.robotsSkipped) notes.push(plural(report.crawl.robotsSkipped, "URL was", "URLs were") + " skipped because robots.txt disallows them.");
     partial.textContent = notes.join(" ");
     partial.hidden = !notes.length;
-    var safe = report.findings.filter(function (f) { return f.fix.safe; });
-    var decide = report.findings.filter(function (f) { return !f.fix.safe; });
-    var gs = group(safe), gd = group(decide);
-    $("n-ship").textContent = plural(gs.length, "issue");
-    $("n-decide").textContent = plural(gd.length, "issue");
+    // Older checker servers send no platform; the visitor can still choose one.
+    var how = answer("how");
+    currentPlatform = how || report.platform || null;
+    $("platform").value = currentPlatform || "";
+    $("pdetected").hidden = !!how || !report.platform;
+    view = answer("want") || "todo";
     $("n-passed").textContent = plural(report.passed.length, "check");
-    renderGroups($("list-ship"), gs, report.origin);
-    renderGroups($("list-decide"), gd, report.origin);
     var passed = $("list-passed");
     passed.textContent = "";
     report.passed.forEach(function (id) { passed.appendChild(el("code", null, id)); passed.appendChild(document.createTextNode(" ")); });
+    withGuides(function () { paint(report); });
     $("report").hidden = false;
     $("report").scrollIntoView({ block: "start" });
   };
@@ -155,6 +372,7 @@
     $("error").hidden = true;
     if (!url) { showError("Enter the address of a site, such as example.com."); input.focus(); return; }
     if (sitekey && !token) { showError("Please wait for the anti-bot check under the box to finish, then try again."); return; }
+    try { localStorage.setItem("shipseo-ask", JSON.stringify({ how: answer("how"), want: answer("want") })); } catch (err) {}
     busy = true;
     go.disabled = true;
     go.textContent = "Checking…";

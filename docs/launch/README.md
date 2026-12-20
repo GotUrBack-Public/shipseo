@@ -6,6 +6,7 @@ Link to use everywhere: the GitHub repo, not the landing page. People on HN and 
 
 - [`hn.md`](hn.md): Show HN title and the first comment. Short, specific, admits what went wrong.
 - [`reddit.md`](reddit.md): for r/SEO, r/webdev and r/TechSEO (one at a time, a day apart; the same text on the same day gets removed). Longer, more practical, answers the "yet another audit tool" objection up front.
+- [`update-everyone.md`](update-everyone.md): the follow-up after launch feedback: copy-paste fixes for Wix, Squarespace, WordPress and Shopify, severity by context, new sitemap checks, the gov.uk correction.
 - [`linkedin.md`](linkedin.md): for your own feed. The story, no bullet lists, ends with the ask.
 
 Replies you will get, and the honest answers:

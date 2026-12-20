@@ -1,8 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { isIP } from "node:net";
 import { pathToFileURL } from "node:url";
-import { allChecks, audit, NetworkPolicy, OriginUnreachableError, RobotsOptOutError, VERSION } from "../src/index.js";
-import type { CrawlResult, Finding } from "../src/index.js";
+import { allChecks, audit, NetworkPolicy, OriginUnreachableError, RobotsOptOutError, sitePlatform, VERSION } from "../src/index.js";
+import type { CrawlResult, Finding, Platform } from "../src/index.js";
 import { Limiter, ReportCache, type LimitConfig } from "./limits.js";
 
 /**
@@ -94,6 +94,10 @@ export interface WebReport {
   findings: Finding[];
   /** Check ids that ran and found nothing */
   passed: string[];
+  /** Website builder the site seems to use, for plain-English steps. null when unknown. */
+  platform: Platform | null;
+  /** WordPress SEO plugin in use, when one was spotted */
+  seoPlugin: string | null;
   crawl: {
     pages: number;
     hitMax: boolean;
@@ -192,6 +196,7 @@ export function toWebReport(result: CrawlResult, url: string, cfg: Pick<CheckerC
     summary: result.summary,
     findings: result.findings.slice(0, 2000),
     passed: [...new Set(allChecks.map((ch) => ch.id))].filter((id) => !found.has(id)).sort(),
+    ...sitePlatform(result.context),
     crawl: {
       pages: result.context.pages.length,
       hitMax: c.hitMax,

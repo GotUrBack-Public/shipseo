@@ -100,7 +100,7 @@
           "name": "Do I need API keys or a paid SEO tool?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The 50 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, shipseo connect shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run."
+            "text": "No. The 52 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, shipseo connect shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run."
           }
         },
         {
@@ -339,6 +339,15 @@ p code, li code, dd code, td code, summary code { font-size: .82em; background: 
 .mode pre { margin: 8px 0 0; background: var(--code-bg); color: var(--code-ink); border-radius: 8px; padding: 11px 14px; font-size: 12.5px; line-height: 1.6; overflow-x: auto; }
 .mode pre .d { color: var(--code-dim); }
 .mode .price { font-size: 13.5px; color: var(--ink-3); }
+.mode .go { justify-self: start; margin-top: 6px; font-weight: 650; font-size: 16px; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); text-decoration: none; }
+.mode .go.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+.works { width: 100%; border-collapse: collapse; font-size: 15.5px; margin-top: 8px; }
+.works th, .works td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--rule); }
+.works th { font-size: 13.5px; font-weight: 650; color: var(--ink-2); }
+.works td:first-child { font-weight: 650; color: var(--ink); white-space: nowrap; }
+.works td { color: var(--ink-2); }
+.works .yes { color: var(--add-ink); font-weight: 600; }
+.works-wrap { overflow-x: auto; }
 
 /* install */
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }
@@ -435,10 +444,58 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
       <div class="get">
         <div class="cmd"><code id="c1">npx skills add nate-dawg-519/shipseo</code><button class="copy" data-copy="c1">Copy</button></div>
         <p class="alt">Works in Claude Code, Cursor and Codex. Node 22 or later, nothing else. Free and open source. Talks only to your site.</p>
+        <p class="alt"><b>Not a developer?</b> <a href="check/">Check your site in the browser</a> and get plain-English steps for Wix, Squarespace, WordPress or Shopify.</p>
       </div>
     </div>
   </section>
 </div>
+
+<section class="sec" id="start" aria-labelledby="start-h">
+  <div class="wrap">
+    <div>
+      <h2 id="start-h">Two ways in: pick yours</h2>
+      <p class="intro">Same checks either way. What changes is how the fixes reach your site.</p>
+    </div>
+    <div class="modes">
+      <article class="mode">
+        <span class="who">Wix, Squarespace, WordPress, Shopify: no code</span>
+        <h3>Web checker <span>/ plain-English to-do list</span></h3>
+        <p>For small businesses, tradespeople, charities and anyone who edits their site in a browser. Paste your address and get a to-do list in everyday words, most important first, with steps for your website builder. Where only your platform or web designer can fix something, there is a message ready to copy and send.</p>
+        <a class="go" href="check/">Check my site, free</a>
+      </article>
+      <article class="mode">
+        <span class="who">Developers and agencies with the site's repo</span>
+        <h3>Fix <span>/ one verified pull request</span></h3>
+        <p>For sites built in code (Next.js, Astro, Hugo, Eleventy, plain HTML and the rest). ShipSEO fixes each problem in your source, rebuilds, re-crawls to prove it, and opens one pull request.</p>
+        <a class="go ghost" href="#install">Install for Claude Code, Cursor or Codex</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="works-with" aria-labelledby="works-h">
+  <div class="wrap">
+    <div>
+      <h2 id="works-h">Works with</h2>
+      <p class="intro">Every public website can be checked. This is what ShipSEO does for each kind of site today.</p>
+    </div>
+    <div class="works-wrap">
+      <table class="works">
+        <thead><tr><th scope="col">Built with</th><th scope="col">Check and detect</th><th scope="col">Plain-English steps</th><th scope="col">Fixes made for you</th></tr></thead>
+        <tbody>
+          <tr><td>Wix</td><td class="yes">Yes</td><td>SEO basics, redirects, alt text, robots.txt, business info</td><td>No repository, so you follow the steps. A message to Wix support when only Wix can change it</td></tr>
+          <tr><td>Squarespace</td><td class="yes">Yes</td><td>Page SEO, URL mappings, alt text, AI crawler setting, business info</td><td>As for Wix</td></tr>
+          <tr><td>WordPress</td><td class="yes">Yes, and your SEO plugin</td><td>Names the fields in Yoast SEO, Rank Math, All in One SEO or SEOPress</td><td>Theme or site code kept in Git</td></tr>
+          <tr><td>Shopify</td><td class="yes">Yes</td><td>Search engine listings, Preferences, URL redirects, alt text</td><td>A theme kept in Git</td></tr>
+          <tr><td>Webflow, GoDaddy</td><td class="yes">Yes</td><td>The most common fixes, general steps for the rest</td><td>No</td></tr>
+          <tr><td>Next.js, Astro, Hugo, Eleventy, Jekyll, Nuxt, SvelteKit, Gatsby, plain HTML</td><td class="yes">Yes</td><td>General steps</td><td class="yes">Yes: fix, rebuild, re-crawl, one pull request</td></tr>
+          <tr><td>Anything else</td><td class="yes">Yes</td><td>General steps and a message for whoever built it</td><td>If the source is in Git</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="intro">Also: Claude Code, Cursor, Codex and any agent that reads <code>SKILL.md</code>; GitHub Actions; optional Search Console exports and Chrome UX Report data. Runs on Node.js 22 or later, down to a Raspberry Pi. The web checker needs only a browser.</p>
+  </div>
+</section>
 
 <section class="sec" aria-labelledby="gap-h">
   <div class="wrap split">
@@ -460,7 +517,7 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
 <section class="sec" id="modes" aria-labelledby="modes-h">
   <div class="wrap">
     <div>
-      <h2 id="modes-h">Four ways in, one crawler</h2>
+      <h2 id="modes-h">For developers: four ways to run it</h2>
       <p class="intro">Start with a report if you only want to look. Hand it the repo when you want the fixes. Put it in CI so it stays fixed. Add your own keys when you want more than the free checks can see. Run <code>shipseo</code> on its own and it asks which.</p>
     </div>
     <div class="modes">
@@ -553,7 +610,7 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
 <section class="sec" id="checks" aria-labelledby="checks-h">
   <div class="wrap split">
     <div>
-      <h2 id="checks-h">50 checks, each one tested</h2>
+      <h2 id="checks-h">52 checks, each one tested</h2>
       <p class="intro">Every check has a test site that makes it fire and a clean one that keeps it quiet. Each finding says what was seen, how to fix it, and how the re-crawl will confirm it.</p>
     </div>
     <div>
@@ -648,7 +705,7 @@ cp -r skills/* ~/.claude/skills/</pre><button class="copy" data-copy="i4">Copy</
       <details><summary>Will it rewrite my content?</summary><p>No. It changes titles, descriptions, canonicals, robots rules, sitemaps, redirects, structured data, alt text, share tags and llms.txt. Your articles and page copy stay as they are unless you ask.</p></details>
       <details><summary>What stops it making things worse?</summary><p>Each finding is marked safe or not. Safe means adding something missing or repointing something broken. By default only safe fixes are made; anything that changes an existing value goes in the pull request as a recommendation for you to decide. And nothing is opened until a fresh crawl of your build shows the problem gone and nothing new broken.</p></details>
       <details><summary>Which frameworks does it understand?</summary><p>Next.js, Astro, SvelteKit, Hugo, Jekyll, Eleventy, plain HTML and custom build scripts. WordPress sites get a report with the exact fixes, since the settings live in the database rather than a repository.</p></details>
-      <details><summary>Do I need API keys or a paid SEO tool?</summary><p>No. The 50 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, <code>shipseo connect</code> shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run.</p></details>
+      <details><summary>Do I need API keys or a paid SEO tool?</summary><p>No. The 52 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, <code>shipseo connect</code> shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run.</p></details>
       <details><summary>Where does my data go?</summary><p>Nowhere. Every request the crawler makes goes through an allowlist of your site, your local build and any provider you connected; anything else is refused before it is sent, and the report lists the hosts contacted. No telemetry, no account. Keys are scrubbed from every report and log. When you run the skills inside an AI coding agent, that agent sends the results to its model provider as part of your session, as it does with everything else in the session; the CLI on its own sends nothing.</p></details>
       <details><summary>What if my site is too big to crawl in one go?</summary><p>It tells you. If the crawl stops at its page limit, the report says how many pages were left, so a partial crawl is never presented as the whole site. Raise the limit with <code>--max</code>.</p></details>
       <details><summary>Can I run the crawler in CI?</summary><p>Yes, that is Watch mode. The GitHub Action checks the URL on every pull request, comments the diff since the baseline in <code>shipseo/before.json</code>, and fails the job on new findings at or above the severity you set. <code>shipseo init https://your-site.com</code> writes the workflow and a <code>.shipseo.json</code> of defaults into the repo. Elsewhere, <code>shipseo check --json</code> and <code>shipseo diff</code> do the same job by hand.</p></details>

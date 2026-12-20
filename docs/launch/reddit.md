@@ -10,6 +10,8 @@ I crawled 20 well-known sites with an open-source SEO tool I built. Five have no
 
 Background: I run a 600-page news site and got tired of SEO audits that end in a PDF. The hard part was never the audit. It was working out which template sets the broken thing, changing it, deploying, and checking it worked. So I built a tool that does that part: it crawls the live site, fixes the source in your repo, rebuilds, re-crawls the local build, and opens one pull request with the before/after as the description. Report-only mode exists if you just want the findings.
 
+**Who it is for.** Two ways in. If you edit your site in Wix, Squarespace, WordPress or Shopify, use the web checker (https://nate-dawg-519.github.io/shipseo/check/): paste your address and get a plain-English to-do list with steps for your builder, plus a ready-to-send message for anything only your platform or web designer can change. If your site is code in a Git repo, `/shipseo` in Claude Code, Cursor or Codex makes the fixes and opens one verified pull request.
+
 It is called ShipSEO, it is Apache 2.0, it is Node only (no Python, no headless browser), and the free checks never need an API key. Repo: https://github.com/nate-dawg-519/shipseo
 
 I pointed it at 20 sites people here will recognise, 150 pages each, to see what breaks. Here is what came back. Everything below was checked by hand against the live site afterwards, and the full table is in the repo.
@@ -22,7 +24,7 @@ I pointed it at 20 sites people here will recognise, 150 pages each, to see what
 
 **One dead link in a site-wide element, on every page:** webflow.com links to `/customers/hunt-gather` (404) from 144 of 150 pages. squarespace.com's English footer links to `/preise` (the German pricing URL) on all 150 pages; it redirects to `/pricing`. MDN's logo goes to `/`, which redirects to `/en-US/`, on 149 pages. None of these matters much on its own. All of them are one edit, and all of them get counted 150 times by a tool that reports per page, which is why mine groups by cause.
 
-**gov.uk's sitemap includes pages marked noindex,nofollow.** 31 of the 150 sampled URLs (employment tribunal decisions). One of the two is wrong; I do not know which.
+**gov.uk's sitemap lists pages marked noindex,nofollow.** 31 of the 150 sampled URLs (employment tribunal decisions). The noindex is almost certainly deliberate, so the sitemap is the bug: it should leave them out.
 
 **Nobody blocks AI crawlers.** 0 of 20 disallow GPTBot, ClaudeBot or PerplexityBot, and 0 of 20 serve those user agents a different home page. 10 of 20 have an llms.txt.
 
