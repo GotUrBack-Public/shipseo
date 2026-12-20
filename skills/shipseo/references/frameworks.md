@@ -38,6 +38,15 @@ Canonical in Astro: `new URL(Astro.url.pathname, Astro.site)`.
 
 Head content is in `<svelte:head>` in `+page.svelte` or `+layout.svelte`, often fed from `+page.ts` `load()` data. `lang` is in `src/app.html`. Static files in `static/`. Sitemap is usually a `src/routes/sitemap.xml/+server.ts` endpoint. Redirects via `redirect()` in `+page.server.ts` or host config.
 
+## Gatsby
+
+Use the [Gatsby Head API](https://www.gatsbyjs.com/docs/reference/built-in-components/gatsby-head/) in the page component or the template used to create the page. Return the tags together from the named `Head` export.
+
+| Finding | Where |
+|---|---|
+| `title.*`, `meta.description.*` | In `src/pages/*.js` or the page template, use `export const Head = () => (<><title>About our team</title><meta name="description" content="Meet the team behind our guides." /></>)`. For generated pages, read the values from the page query via the `data` prop. |
+| `canonical.*` | Add `<link rel="canonical" href="https://example.com/about/" />` inside the same fragment. For a shared template, build the absolute URL from the production site URL and the current page path. |
+
 ## Hugo
 
 | Finding | Where |
