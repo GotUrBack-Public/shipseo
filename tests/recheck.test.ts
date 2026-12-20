@@ -28,7 +28,9 @@ describe("recheck against a local build", () => {
       expect(d.fixed.length).toBeGreaterThan(0);
       expect(d.fixed.every((f) => f.fix.safe)).toBe(true);
       // Unsafe findings that vanished are credited elsewhere, not claimed.
-      expect(d.fixedElsewhere.some((f) => f.id === "title.duplicate")).toBe(true);
+      // (or, where the good build dropped the page, left as not re-checked).
+      expect([...d.fixedElsewhere, ...d.notRechecked].some((f) => f.id === "title.duplicate")).toBe(true);
+      expect(d.fixed.some((f) => f.id === "title.duplicate")).toBe(false);
       // Nothing from before should still be open on the good build except URLs the good build does not have.
       for (const f of d.stillOpen) expect(f.id).toBe("http.not-200");
 

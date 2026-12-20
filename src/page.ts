@@ -99,7 +99,8 @@ export function parsePage(html: string, finalUrl: string): Omit<
     (/<astro-island|astro-slot|data-astro-/.test(html) ? "Astro" : null) ??
     (/data-sveltekit|__sveltekit/.test(html) ? "SvelteKit" : null) ??
     (/__nuxt|_nuxt\//.test(html) ? "Nuxt" : null) ??
-    (/wp-content\/|wp-includes\//.test(html) ? "WordPress" : null) ??
+    // Asset URLs only: an article that mentions wp-content/ in its text is not a WordPress site.
+    (/(?:src|href)\s*=\s*["'][^"']*\/wp-(?:content|includes)\//i.test(html) ? "WordPress" : null) ??
     (/___gatsby|\/page-data\//.test(html) ? "Gatsby" : null) ??
     (/cdn\.shopify\.com/.test(html) ? "Shopify" : null) ??
     (/static\.wixstatic\.com/.test(html) ? "Wix" : null) ??

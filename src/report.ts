@@ -280,10 +280,15 @@ export function renderReport(result: CrawlResult, opts: ReportOptions = {}): str
   const aiEdge = ctx.uaProbe.default === undefined ? "" : findings.some((f) => f.id === "ai.bots-blocked-at-edge") ? ", blocked at the edge" : ", allowed at the edge";
   L.push("## Site");
   L.push("");
-  L.push(`- Platform: ${home?.framework ?? html.find((p) => p.framework)?.framework ?? "not detected"}${home?.generator ? ` (generator: ${home.generator})` : ""}`);
+  // Without a home page answer, the framework most pages agree on, not the first page that matched anything.
+  const votes = new Map<string, number>();
+  for (const p of html) if (p.framework) votes.set(p.framework, (votes.get(p.framework) ?? 0) + 1);
+  const top = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
+  const platform = home?.framework ?? (top && top[1] * 2 > html.length ? top[0] : null);
+  L.push(`- Platform: ${platform ?? "not detected"}${home?.generator ? ` (generator: ${home.generator})` : ""}`);
   L.push(`- Sections crawled: ${topSections.map(([s, n]) => `${s} ${n}`).join(", ")}`);
   L.push(`- Sitemap: ${ctx.sitemap.found ? `${ctx.sitemap.urlCount} URLs${ctx.sitemap.valid ? "" : " (invalid)"}, ${ctx.sitemap.lastmodCount ? "with" : "no"} lastmod; ${inSitemap} of ${indexable.length} crawled indexable pages are listed` : "not found"}`);
-  L.push(`- robots.txt: ${ctx.robots.found ? `${ctx.robots.groups.length} groups, ${ctx.robots.sitemaps.length} Sitemap line${ctx.robots.sitemaps.length === 1 ? "" : "s"}` : "not found"}`);
+  L.push(`- robots.txt: ${ctx.robots.found ? `${ctx.robots.groups.length} group${ctx.robots.groups.length === 1 ? "" : "s"}, ${ctx.robots.sitemaps.length} Sitemap line${ctx.robots.sitemaps.length === 1 ? "" : "s"}` : "not found"}`);
   L.push(`- AI crawlers: ${aiRobots}${aiEdge}; llms.txt ${ctx.llmsTxt.found ? `present (${ctx.llmsTxt.linkCount} links)` : "missing"}`);
   if (ctx.originVariants.length) {
     const bad = ctx.originVariants.filter((v) => v.hops > 1 || v.status !== 200 || v.finalUrl.replace(/\/$/, "") !== origin);

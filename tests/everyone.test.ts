@@ -91,6 +91,8 @@ describe("platform detection", () => {
     expect(detectPlatform('<link href="/wp-content/themes/x/style.css">', "Elementor 3.25")).toBe("wordpress");
     expect(detectPlatform('<html data-wf-page="abc">', null)).toBe("webflow");
     expect(detectPlatform("<html><body>hand made</body></html>", null)).toBeNull();
+    // A page that only talks about these hosts in its text is not built on them.
+    expect(detectPlatform("<p>WordPress keeps uploads in /wp-content/uploads/ and Wix serves images from static.wixstatic.com.</p>", null)).toBeNull();
     expect(detectSeoPlugin("<!-- This site is optimized with the Yoast SEO plugin v24 -->")).toBe("Yoast SEO");
   });
 

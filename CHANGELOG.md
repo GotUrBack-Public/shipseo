@@ -13,7 +13,7 @@ ShipSEO for everyone, not only developers, from launch feedback: most small busi
 - Two new checks (52 in all): `sitemap.lastmod-format` (low) flags lastmod values that are not W3C Datetime, such as a time with no time zone; `sitemap.curly-quotes` (high in the markup, medium in URLs) flags curly quotes that a word processor put in the sitemap. `SitemapInfo.quality` records both.
 - The gov.uk line in [docs/proof/20-sites.md](docs/proof/20-sites.md) is corrected: the noindex on tribunal decisions is almost certainly intended, so the sitemap is the thing to fix.
 
-Security hardening, with a public [security page](https://nate-dawg-519.github.io/shipseo/security/) that links each claim to its evidence. No changes to checks or findings.
+Security hardening, with a public [security page](https://nate-dawg-519.github.io/shipseo/security/) that links each claim to its evidence. The security work changes no checks or findings.
 
 - New Security workflow on every push and pull request: gitleaks secret scan of the full git history, zizmor audit of the workflows, and dependency review on pull requests. New CodeQL workflow.
 - Property-based fuzz tests (fast-check) for the internal-address guard, the web checker's input check and key scrubbing.
@@ -21,6 +21,13 @@ Security hardening, with a public [security page](https://nate-dawg-519.github.i
 - The web checker's container base image is pinned by digest.
 - The fix and verify skills and the fixer agent now say plainly that crawled site content is untrusted and must never be followed as instructions (prompt injection).
 - `.gitignore` keeps environment files, keys and cloud credentials out, and an optional pre-commit hook runs the same secret scan locally.
+
+Fixes to the proof and the report, found on a real run:
+
+- The before/after proof no longer claims what it could not test. A recheck against a local build does not run the http/www origin probes or the AI user-agent probes, and a page that is not 200 in the after-crawl cannot show its on-page findings; all of these now go under "Not re-checked" instead of "Fixed" or "Fixed, but not by this change".
+- Platform detection: WordPress is detected from asset URLs (`src`/`href` under `/wp-content/` or `/wp-includes/`), not from any text on the page, and without a home page answer the report uses the framework most pages agree on. An article that mentioned `wp-content/` had labelled a custom static site "WordPress".
+- `shipseo --version` prints the version only, not the help.
+- Report wording: "1 group" in the robots.txt line.
 
 ## 1.0.1
 

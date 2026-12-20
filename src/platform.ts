@@ -30,12 +30,15 @@ export function isPlatform(v: unknown): v is Platform {
  */
 export function detectPlatform(html: string, generator: string | null): Platform | null {
   const g = (generator ?? "").toLowerCase();
-  if (/static\.wixstatic\.com|static\.parastorage\.com|wix\.com website builder/i.test(html) || g.startsWith("wix")) return "wix";
-  if (/static1\.squarespace\.com|assets\.squarespace\.com|<!-- this is squarespace\. -->/i.test(html) || g.includes("squarespace")) return "squarespace";
-  if (/cdn\.shopify\.com|shopify\.theme|myshopify\.com/i.test(html) || g.includes("shopify")) return "shopify";
-  if (/\/wp-content\/|\/wp-includes\/|wp-json/i.test(html) || /^(wordpress|woocommerce|elementor|divi|yoast)/.test(g)) return "wordpress";
-  if (/data-wf-page|data-wf-site|assets\.website-files\.com|webflow\.com/i.test(html) || g.includes("webflow")) return "webflow";
-  if (/img1\.wsimg\.com|godaddy website builder|websites\.godaddy\.com/i.test(html) || g.includes("go daddy") || g.includes("godaddy")) return "godaddy";
+  // Fingerprints count only inside an attribute value (src, href, content, data-*): an article that mentions
+  // wp-content/ or a Wix image address in its text does not make the site WordPress or Wix.
+  const attr = (re: string) => new RegExp(`=\\s*["'][^"']*(?:${re})`, "i").test(html);
+  if (g.startsWith("wix") || attr("static\\.wixstatic\\.com|static\\.parastorage\\.com")) return "wix";
+  if (g.includes("squarespace") || attr("static1\\.squarespace\\.com|assets\\.squarespace\\.com") || /<!-- this is squarespace\. -->/i.test(html)) return "squarespace";
+  if (g.includes("shopify") || attr("cdn\\.shopify\\.com|\\.myshopify\\.com")) return "shopify";
+  if (/^(wordpress|woocommerce|elementor|divi|yoast)/.test(g) || attr("/wp-(?:content|includes)/|/wp-json/")) return "wordpress";
+  if (g.includes("webflow") || /\sdata-wf-(?:page|site)=/i.test(html) || attr("assets\\.website-files\\.com|cdn\\.prod\\.website-files\\.com")) return "webflow";
+  if (g.includes("go daddy") || g.includes("godaddy") || attr("img1\\.wsimg\\.com")) return "godaddy";
   return null;
 }
 
