@@ -141,14 +141,36 @@
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
   };
 
-  var renderGroups = function (target, groups, report, platform) {
+  // Ticks are kept in this browser only, per site and check.
+  var tickKey = function (report) { return "shipseo-done:" + new URL(report.origin).hostname; };
+  var loadTicks = function (report) { try { return JSON.parse(localStorage.getItem(tickKey(report)) || "{}"); } catch (e) { return {}; } };
+  var saveTicks = function (report, t) { try { localStorage.setItem(tickKey(report), JSON.stringify(t)); } catch (e) {} };
+
+  var renderGroups = function (target, groups, report, platform, onTick) {
     var origin = report.origin;
     target.textContent = "";
     if (!groups.length) { target.appendChild(el("p", "small", "Nothing here.")); return; }
+    var ticks = onTick ? loadTicks(report) : null;
     groups.forEach(function (fs) {
       var x = plainFix(fs, platform, report);
       var d = el("details", "finding");
       var sum = el("summary");
+      if (onTick) {
+        var box = el("input", "tick");
+        box.type = "checkbox";
+        box.checked = !!ticks[x.id];
+        box.setAttribute("aria-label", "Done: " + x.title);
+        if (box.checked) d.classList.add("done");
+        box.addEventListener("click", function (e) { e.stopPropagation(); });
+        box.addEventListener("change", function () {
+          var t = loadTicks(report);
+          if (box.checked) t[x.id] = 1; else delete t[x.id];
+          saveTicks(report, t);
+          d.classList.toggle("done", box.checked);
+          onTick();
+        });
+        sum.appendChild(box);
+      }
       sum.appendChild(el("span", "pill sev-" + x.severity, PRIORITY[x.severity]));
       sum.appendChild(el("span", "ftitle", x.title));
       sum.appendChild(el("span", "where", x.pages.length > 1 ? plural(x.pages.length, "page") : short(x.pages[0], origin)));
@@ -224,7 +246,49 @@
   };
 
   var currentPlatform = null;
+  // The visitor's two answers, remembered in this browser so a second check needs no clicks.
+  var answer = function (name) { var c = form.querySelector('input[name="' + name + '"]:checked'); return c ? c.value : ""; };
+  try {
+    var saved = JSON.parse(localStorage.getItem("shipseo-ask") || "{}");
+    ["how", "want"].forEach(function (k) {
+      var r = saved[k] !== undefined && form.querySelector('input[name="' + k + '"][value="' + saved[k] + '"]');
+      if (r) r.checked = true;
+    });
+  } catch (e) {}
+  var view = answer("want") || "todo";
+
+  var updateProgress = function (report, total) {
+    var t = loadTicks(report);
+    var done = Object.keys(t).filter(function (id) { return report.findings.some(function (f) { return f.id === id; }); }).length;
+    $("todocount").textContent = total ? done + " of " + total + " done" : "Nothing to do";
+    $("todobar").style.width = total ? Math.round((done / total) * 100) + "%" : "100%";
+  };
+
+  var paintTodo = function (report) {
+    var groups = group(report.findings);
+    var list = $("todolist");
+    list.textContent = "";
+    var total = groups.length;
+    var tick = function () { updateProgress(report, total); };
+    if (!total) list.appendChild(el("p", null, "Nothing to fix. Well done."));
+    ["you", "developer", "platform"].forEach(function (who) {
+      var mine = groups.filter(function (fs) { return plainFix(fs, currentPlatform, report).who === who; });
+      if (!mine.length) return;
+      var h = el("h3", null, WHO[who]);
+      h.appendChild(el("span", "count", plural(mine.length, "thing")));
+      list.appendChild(h);
+      var box = el("div", "findings");
+      list.appendChild(box);
+      renderGroups(box, mine, report, currentPlatform, tick);
+    });
+    tick();
+  };
+
   var paint = function (report) {
+    $("todo").hidden = view !== "todo";
+    $("tech").hidden = view === "todo";
+    $("switchview").textContent = view === "todo" ? "Show the full technical report" : "Show the simple to-do list";
+    if (view === "todo") return paintTodo(report);
     var safe = report.findings.filter(function (f) { return f.fix.safe; });
     var decide = report.findings.filter(function (f) { return !f.fix.safe; });
     var gs = group(safe), gd = group(decide);
@@ -233,6 +297,11 @@
     renderGroups($("list-ship"), gs, report, currentPlatform);
     renderGroups($("list-decide"), gd, report, currentPlatform);
   };
+
+  $("switchview").addEventListener("click", function () {
+    view = view === "todo" ? "tech" : "todo";
+    if (lastReport) paint(lastReport);
+  });
 
   $("platform").addEventListener("change", function () {
     currentPlatform = this.value || null;
@@ -281,9 +350,11 @@
     partial.textContent = notes.join(" ");
     partial.hidden = !notes.length;
     // Older checker servers send no platform; the visitor can still choose one.
-    currentPlatform = report.platform || null;
+    var how = answer("how");
+    currentPlatform = how || report.platform || null;
     $("platform").value = currentPlatform || "";
-    $("pdetected").hidden = !report.platform;
+    $("pdetected").hidden = !!how || !report.platform;
+    view = answer("want") || "todo";
     $("n-passed").textContent = plural(report.passed.length, "check");
     var passed = $("list-passed");
     passed.textContent = "";
@@ -301,6 +372,7 @@
     $("error").hidden = true;
     if (!url) { showError("Enter the address of a site, such as example.com."); input.focus(); return; }
     if (sitekey && !token) { showError("Please wait for the anti-bot check under the box to finish, then try again."); return; }
+    try { localStorage.setItem("shipseo-ask", JSON.stringify({ how: answer("how"), want: answer("want") })); } catch (err) {}
     busy = true;
     go.disabled = true;
     go.textContent = "Checking…";

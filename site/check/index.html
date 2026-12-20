@@ -59,7 +59,27 @@
   <p class="lede">Paste a web address. ShipSEO checks up to 100 pages for the problems that stop Google and AI assistants finding you, then gives you a plain-English to-do list with steps for Wix, Squarespace, WordPress, Shopify and more. No coding, no sign-up.</p>
 
   <form id="checkform" class="checkform" novalidate>
-    <label for="url">Web address</label>
+    <fieldset class="ask" id="ask-how">
+      <legend><span class="stepno">1</span> How do you edit your site?</legend>
+      <div class="chips">
+        <label><input type="radio" name="how" value="wix"><span>Wix</span></label>
+        <label><input type="radio" name="how" value="squarespace"><span>Squarespace</span></label>
+        <label><input type="radio" name="how" value="wordpress"><span>WordPress</span></label>
+        <label><input type="radio" name="how" value="shopify"><span>Shopify</span></label>
+        <label><input type="radio" name="how" value="webflow"><span>Webflow</span></label>
+        <label><input type="radio" name="how" value="godaddy"><span>GoDaddy</span></label>
+        <label><input type="radio" name="how" value="other"><span>It's code, or something else</span></label>
+        <label><input type="radio" name="how" value="" checked><span>Not sure</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="ask" id="ask-want">
+      <legend><span class="stepno">2</span> What would you like back?</legend>
+      <div class="chips">
+        <label><input type="radio" name="want" value="todo" checked><span>A simple to-do list I can tick off</span></label>
+        <label><input type="radio" name="want" value="tech"><span>The full technical report</span></label>
+      </div>
+    </fieldset>
+    <label for="url"><span class="stepno">3</span> Your web address</label>
     <div class="row">
       <input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" required aria-describedby="formnote">
       <button id="go" type="submit">Check site</button>
@@ -105,12 +125,20 @@
       <button id="downloadtodo" type="button" class="btn ghost">Download to-do list (.txt)</button>
       <button id="download" type="button" class="btn ghost">Download report (JSON)</button>
     </div>
+    <div id="todo" hidden>
+      <div class="progressbar" aria-live="polite"><div class="track"><i id="todobar"></i></div><span id="todocount"></span></div>
+      <p class="small">Tick each one off as you go. Your ticks stay in this browser only. When you are done, check the site again to make sure each fix worked.</p>
+      <div id="todolist"></div>
+    </div>
+    <div id="tech">
     <h3 id="g-ship">Safe to fix today <span class="count" id="n-ship"></span></h3>
     <p class="small">Adding what is missing or repairing what is broken. None of these can make your rankings worse.</p>
     <div id="list-ship" class="findings"></div>
     <h3 id="g-decide">Needs a decision <span class="count" id="n-decide"></span></h3>
     <p class="small">Real problems where the right fix depends on what you want, such as which page should be the main one.</p>
     <div id="list-decide" class="findings"></div>
+    </div>
+    <p class="small viewswitch"><button type="button" id="switchview" class="linkbtn">Show the full technical report</button></p>
     <h3 id="g-passed">Passed <span class="count" id="n-passed"></span></h3>
     <p id="list-passed" class="passed"></p>
     <div class="note good">
@@ -143,7 +171,7 @@ Disallow: /</pre><button class="copy" data-copy="cmd-optout" type="button">Copy<
   <section id="privacy">
     <h2>Privacy</h2>
     <ul>
-      <li>No account, no cookies, no analytics on this page.</li>
+      <li>No account, no cookies, no analytics on this page. Your answers to the two questions and the boxes you tick are kept in your own browser (local storage) and never sent anywhere.</li>
       <li>Reports are kept in memory for 15 minutes so repeat checks of the same site are instant, then forgotten. Nothing is written to disk.</li>
       <li>Rate limits count a salted hash of your IP address, never the address itself. The salt is random and changes whenever the service restarts. Server logs record page and finding counts, not which site was checked or who asked.</li>
       <li>Cloudflare Turnstile checks you are not a bot. It is run by Cloudflare under <a href="https://www.cloudflare.com/turnstile-privacy-policy/">their privacy policy</a>.</li>

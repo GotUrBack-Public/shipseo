@@ -174,6 +174,22 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
 .checkform button:disabled { opacity: .55; cursor: default; }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
 .ts { margin-top: 12px; min-height: 0; }
+.ask { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.ask legend { font-weight: 650; margin-bottom: 8px; padding: 0; }
+.stepno { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 13px; margin-right: 6px; vertical-align: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.checkform .chips label { display: inline-block; margin: 0; font-weight: 500; position: relative; }
+.chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chips span { display: inline-block; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 99px; background: var(--sheet); cursor: pointer; font-size: 15.5px; }
+.chips input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chips input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 2px; }
+.progressbar { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; }
+.progressbar .track { flex: 1; height: 10px; border-radius: 99px; background: var(--sheet); border: 1px solid var(--rule); overflow: hidden; }
+.progressbar i { display: block; height: 100%; width: 0; background: var(--add-ink); transition: width .25s; }
+.progressbar span { font-weight: 650; white-space: nowrap; }
+.finding .tick { width: 20px; height: 20px; accent-color: var(--add-ink); margin: 0; align-self: center; cursor: pointer; }
+.finding.done .ftitle { text-decoration: line-through; color: var(--ink-3); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; font: inherit; cursor: pointer; }
 .progress { border: 1px solid var(--rule); background: var(--sheet); border-radius: 10px; padding: 18px 20px; margin: 24px 0; }
 .plog { margin: 0; padding-left: 1.3em; font: 13px/1.7 "Martian Mono", monospace; color: var(--ink-2); max-height: 240px; overflow-y: auto; overflow-wrap: anywhere; }
 .report h3 .count { font: 500 13px "Martian Mono", monospace; color: var(--ink-3); margin-left: 8px; }
