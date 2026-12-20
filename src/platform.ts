@@ -28,17 +28,39 @@ export function isPlatform(v: unknown): v is Platform {
  * Best guess from one page's HTML. Builders leave fingerprints in their asset hosts and generator tags;
  * a WordPress page builder (Elementor, Divi) often writes its own generator tag, so markers win over the generator.
  */
+/** URLs in src, href, content and srcset attributes, parsed. Text that merely mentions a host is ignored. */
+function attributeUrls(html: string): URL[] {
+  const out: URL[] = [];
+  const re = /\s(?:src|href|content|srcset|data-src|data-image)\s*=\s*["']([^"']+)["']/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) && out.length < 3000) {
+    const first = m[1].trim().split(/\s+/)[0];
+    if (!first || !/^(https?:)?\/\/|^\//i.test(first)) continue;
+    try {
+      out.push(new URL(first, "https://relative.invalid/"));
+    } catch {
+      /* not a URL */
+    }
+  }
+  return out;
+}
+
+/** True when host is domain or a subdomain of it, compared as whole labels. */
+const hostIs = (host: string, domain: string) => host === domain || host.endsWith("." + domain);
+
 export function detectPlatform(html: string, generator: string | null): Platform | null {
   const g = (generator ?? "").toLowerCase();
-  // Fingerprints count only inside an attribute value (src, href, content, data-*): an article that mentions
-  // wp-content/ or a Wix image address in its text does not make the site WordPress or Wix.
-  const attr = (re: string) => new RegExp(`=\\s*["'][^"']*(?:${re})`, "i").test(html);
-  if (g.startsWith("wix") || attr("static\\.wixstatic\\.com|static\\.parastorage\\.com")) return "wix";
-  if (g.includes("squarespace") || attr("static1\\.squarespace\\.com|assets\\.squarespace\\.com") || /<!-- this is squarespace\. -->/i.test(html)) return "squarespace";
-  if (g.includes("shopify") || attr("cdn\\.shopify\\.com|\\.myshopify\\.com")) return "shopify";
-  if (/^(wordpress|woocommerce|elementor|divi|yoast)/.test(g) || attr("/wp-(?:content|includes)/|/wp-json/")) return "wordpress";
-  if (g.includes("webflow") || /\sdata-wf-(?:page|site)=/i.test(html) || attr("assets\\.website-files\\.com|cdn\\.prod\\.website-files\\.com")) return "webflow";
-  if (g.includes("go daddy") || g.includes("godaddy") || attr("img1\\.wsimg\\.com")) return "godaddy";
+  // Fingerprints are the hosts and paths of the page's own assets. An article that mentions wp-content/
+  // or a Wix image address in its text does not make the site WordPress or Wix.
+  const urls = attributeUrls(html);
+  const anyHost = (...domains: string[]) => urls.some((u) => domains.some((d) => hostIs(u.hostname.toLowerCase(), d)));
+  const anyPath = (...parts: string[]) => urls.some((u) => parts.some((p) => u.pathname.includes(p)));
+  if (g.startsWith("wix") || anyHost("wixstatic.com", "parastorage.com")) return "wix";
+  if (g.includes("squarespace") || anyHost("static1.squarespace.com", "assets.squarespace.com", "squarespace-cdn.com") || html.includes("<!-- This is Squarespace. -->")) return "squarespace";
+  if (g.includes("shopify") || anyHost("cdn.shopify.com", "myshopify.com")) return "shopify";
+  if (/^(wordpress|woocommerce|elementor|divi|yoast)/.test(g) || anyPath("/wp-content/", "/wp-includes/", "/wp-json/")) return "wordpress";
+  if (g.includes("webflow") || /\sdata-wf-(?:page|site)=/i.test(html) || anyHost("website-files.com")) return "webflow";
+  if (g.includes("go daddy") || g.includes("godaddy") || anyHost("wsimg.com")) return "godaddy";
   return null;
 }
 
