@@ -1,0 +1,12 @@
+{
+  "why": "domutils <= 4.0.2 has denial-of-service problems on very deeply nested or very wide documents. The fixed domutils 4.1.x does not work with cheerio 1.2.0 (the latest), so there is no compatible fix to install. ShipSEO guards against these documents itself: src/html-limits.ts cuts any page past 400 levels of nesting or 100,000 elements before it is parsed. Agreed by the owner on 22 Dec 2026.",
+  "remove_when": "cheerio releases a version that works with domutils >= 4.1. Upgrade cheerio, delete these entries, and npm audit must pass with none.",
+  "advisories": [
+    { "id": "GHSA-42h4-gpjh-8xhf", "package": "domutils" },
+    { "id": "GHSA-qx47-vpjg-465w", "package": "domutils" },
+    { "id": "GHSA-f3vc-4w2g-4762", "package": "domutils" },
+    { "id": "GHSA-5pwf-qwq7-cwxj", "package": "domutils" },
+    { "id": "GHSA-pvqx-4ghw-x6gp", "package": "domutils" },
+    { "id": "GHSA-67qx-9g9r-35qr", "package": "domutils" }
+  ]
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Safer parsing of untrusted pages.** Before a page is parsed, one linear pass checks how deeply its elements nest and how many there are. Past 400 levels or 100,000 elements, the rest of the page is cut off and the page record says so (`parseLimited`); the report notes it. This keeps the CLI and the web checker safe from the deep-nesting and wide-document slowdowns in domutils (GHSA-42h4-gpjh-8xhf and five related advisories) until cheerio supports the fixed domutils 4.1. Real pages are far below both limits.
+- CI and the publish workflow check `npm audit` through `scripts/audit.mjs`, which allows only the six domutils advisories above, listed with the reason and removal condition in `.github/audit-allowlist.json`. Any other advisory at moderate or above still fails the build.
+
 ## 1.2.0
 
 Tested on twelve real small business sites (Wix, Squarespace, WordPress, Shopify, Webflow, GoDaddy); see `docs/proof/small-business/`.

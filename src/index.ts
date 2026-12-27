@@ -10,6 +10,8 @@ export { allChecks, runChecks } from "./checks/index.js";
 export { renderReport, summarise, scopeOf } from "./report.js";
 export { diff, renderDiff, findingKey, normaliseKey } from "./diff.js";
 export { parsePage } from "./page.js";
+export { limitHtml, MAX_DEPTH, MAX_ELEMENTS } from "./html-limits.js";
+export type { LimitedHtml } from "./html-limits.js";
 export { parseRobots, isAllowed, isFullyBlocked } from "./robots.js";
 export { NetworkPolicy, HostNotAllowedError, PrivateAddressError, PortNotAllowedError, isInternalAddress, makePublicLookup, nodeFetch, guardedFetch, redact, redactKnownKeys, KEY_ENV_VARS } from "./network.js";
 export { DEEP_PROVIDERS, connectedDeepProviders, runDeep, loadDotEnv, FileCache, MemoryCache } from "./providers/index.js";

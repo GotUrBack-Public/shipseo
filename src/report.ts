@@ -327,6 +327,8 @@ export function renderReport(result: CrawlResult, opts: ReportOptions = {}): str
   const head = headlines(result);
   if (head.blocked) L.push(`> **Fix this first.** ${head.blocked}`, "");
   if (head.fewPages) L.push(`> **Only part of the site was checked.** ${head.fewPages}`, "");
+  const cut = ctx.pages.filter((p) => p.parseLimited);
+  if (cut.length) L.push(`> **Not every page was read in full.** ${cut.length === 1 ? `${cut[0].url} has` : `${cut.length} pages have`} ${cut[0].parseLimited?.replace(/;.*/, "")}, so ShipSEO stopped reading ${cut.length === 1 ? "it" : "them"} there to stay safe. Findings for the rest of ${cut.length === 1 ? "that page" : "those pages"} may be missing.`, "");
 
   // Site profile
   const sections = new Map<string, number>();

@@ -70,6 +70,8 @@ export interface PageData {
   wordCount: number;
   /** Number of h2 and h3 elements: how far the text is broken into sections an answer engine can quote */
   subheadings?: number;
+  /** Set when the HTML passed a nesting or element-count limit and was cut before parsing (a guard against pathological pages). */
+  parseLimited?: string;
   /** <meta name="generator"> as written */
   generator: string | null;
   /** Framework or platform guess from the generator tag or HTML markers */

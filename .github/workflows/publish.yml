@@ -60,7 +60,8 @@ jobs:
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::Tag is not on main"; exit 1; }
 
       - run: npm ci
-      - run: npm audit --audit-level=moderate
+      # npm audit --audit-level=moderate, minus the advisories in .github/audit-allowlist.json (each says why and when it comes out).
+      - run: node scripts/audit.mjs
       - run: npm audit signatures
       - run: npm run lint
       - run: npm test
