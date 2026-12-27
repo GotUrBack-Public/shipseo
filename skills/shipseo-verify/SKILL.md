@@ -4,7 +4,7 @@ description: "Prove ShipSEO fixes worked: build the site, serve it locally, re-c
 license: Apache-2.0
 metadata:
   author: nate-dawg-519
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # ShipSEO verify

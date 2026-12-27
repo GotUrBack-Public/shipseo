@@ -6,7 +6,7 @@ argument-hint: "<url> [--max n]"
 license: Apache-2.0
 metadata:
   author: nate-dawg-519
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # ShipSEO audit
