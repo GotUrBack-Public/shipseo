@@ -1,6 +1,45 @@
 # Changelog
 
-## Unreleased
+## 1.2.1
+
+A security update. Upgrade with `npm i -g shipseo@latest`, or keep using `npx -y shipseo`, which fetches it.
+
+- **Safer parsing of untrusted pages.** Before a page is parsed, one linear pass checks how deeply its elements nest and how many there are. Past 400 levels or 100,000 elements, the rest of the page is cut off, the page record says so (`parseLimited`) and the report notes it. This protects the CLI and the web checker from the slowdowns and crashes that very deeply nested or very wide pages cause in domutils, which ShipSEO uses through cheerio (GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp, GHSA-67qx-9g9r-35qr). Real pages are far below both limits, and results on them are unchanged. `npm audit` will still list these advisories after you install: the fixed domutils does not work with cheerio yet, and this guard is what stands in for it until it does.
+- **Not covered by this release: parse5 GHSA-wp8c-jm64-5g84.** The repository pins parse5 8.1.1, which fixes it for the web checker, but that pin does not travel with the npm package: npm installs the parse5 version cheerio asks for (7.x), and there is no fixed 7.x. It will be fixed for npm users when cheerio moves to parse5 8.1.1 or later.
+- For maintainers: CI and the publish workflow check `npm audit` through `scripts/audit.mjs`, which allows only the six domutils advisories above, listed with the reason and the condition for removing them in `.github/audit-allowlist.json`. Any other advisory at moderate or above still fails the build.
+
+## 1.2.0
+
+Tested on twelve real small business sites (Wix, Squarespace, WordPress, Shopify, Webflow, GoDaddy); see `docs/proof/small-business/`.
+
+For small businesses, from what those twelve sites showed:
+
+- Reports, `fixes.md` and the web checker open with **Fix this first** when the whole site is hidden from Google (new check `robots.site-blocked`, critical: robots.txt disallows the home page for Googlebot, or the home page says noindex), and with **Only part of the site was checked** when the crawl could see only one or two pages. `headlines()` is shared by all three; the web report carries `headlines`.
+- The to-do list leads with what matters. Optional items (llms.txt, AI training crawlers, subheadings, pages with no structured data) and low items only a hosted builder can change go under a **Can wait** section at the end (`PlainFix.later`, `isLater()`, `later` on guides). The technical report is unchanged.
+- Local businesses are treated as local. When a page shows a UK phone number or postcode, `schema.home-missing-org` is medium, names the most specific type the home page's words point to (Plumber, RoofingContractor, HairSalon, CafeOrCoffeeShop and more) and carries `data.draft`, a LocalBusiness block filled in only from what the site shows.
+- Four new checks: `local.phone-not-tappable` (medium: a phone number with no tel: link anywhere), `local.contact-details-missing` (low: no phone, opening hours or Google Maps/Business Profile link on a local site), `local.free-subdomain` (medium: a free godaddysites.com, wixsite.com, myshopify.com or similar address), `content.leftover-template` (medium for "Hello world!", "Sample Page", Uncategorized or lorem ipsum; low for numbered or copied addresses such as about-5 and new-page-4). 63 checks.
+- `local.nap-mismatch` (medium): the postcode in the LocalBusiness markup is not one the pages show (a moved shop with old business details). 64 checks.
+- Checked against the twelve live sites a second time, which removed eight false positives: text from neighbouring elements is no longer glued together ("NorfolkNR8 6AF"), numbers in tel: links count, the labelled business number comes before a mobile, "24 hours" in aftercare advice is not opening hours, builder map widgets and Get directions buttons count as a map, the contact or visit page is crawled early even when the sitemap fills the page budget, the business name is the part of the title every page shares, trades that visit customers are not told to add opening hours or a map, and a crawl stopped by robots.txt says so instead of blaming scripts. Builder placeholders ("Double-click to edit", a "| Mysite" title, `tel:+10000000000`) count as leftover template content; text the builder hides from visitors does not. Hours written without a weekday ("Open today 08:00 to 17:00") count.
+- **Free checks for small businesses.** The home page and the web checker invite small businesses to ask for a free check through a new GitHub issue form (`free_check.yml`), with an opt-in for a named before and after.
+- Page records gain `local` (phones, postcodes, opening hours, tel: link, map link, placeholder text, og:site_name), read from the whole page, header and footer included.
+
+- Fixed: a link that failed with a numeric error code crashed the whole run with no report.
+- Fixed: `report.md` showed "Platform: Starfield" on GoDaddy sites; it now uses the same builder detection as `fixes.md`.
+- Fixed: a site-wide LocalBusiness block (Squarespace prints one on every page) is reported once, with `data.pages`, not once per page.
+- Fixed: a Shopify or WooCommerce ProductGroup is checked through its `hasVariant` offers, as Google documents, instead of being told it is not eligible.
+- One finding per dead page: `http.not-200` folds the http/https and www copies of a dead URL together (`data.variants`) and lists the pages that link to it (`data.linkedFrom`, `data.linkedFromTotal`). `links.broken-internal` rolls pages with exactly the same broken links (a shared menu or footer) into one finding, on the home page when it is one of them, with `data.pages` and `data.pagesTotal`.
+- Fixed: every schema.org LocalBusiness and Organization type now counts (Plumber, Bakery, CafeOrCoffeeShop, ProfessionalService and more), and ProfessionalService or LegalService is no longer checked as a Service offer. Full `https://schema.org/...` types are accepted.
+
+## 1.1.1
+
+From the third round of feedback (20 December, evening), listed with proof on [You asked, we built](https://nate-dawg-519.github.io/shipseo/requests/):
+
+- `robots.noindex-conflict` says which signal wins and why ("the X-Robots-Tag header wins, because Google follows the stricter signal"), and that a deliberate noindex should be repeated in the other signals. `data.winner` records it.
+- Search Console impact now separates **protect** (clicks the affected pages already earn) from **untapped** (live pages that earn nothing yet). Blockers and mixed signals on untapped pages are called out as traffic to unlock, because low visibility can be caused by the problem itself. `Impact.untapped` counts them.
+- Fix PRs carry a **Live check after deploy** table: URL tested, what the crawler saw before, the exact change, what it should see after, and one `curl` against the public URL, plus `shipseo recheck` for the whole set. The verify skill says plainly that local proof is not shipped proof.
+- The fix skill handles metadata spread across pages and components (Next.js `generateMetadata`, Nuxt `useHead` and `useSeoMeta`): find where the winning value is generated and fix it there or in the shared helper, never a competing tag in the layout. New Nuxt section in the framework guide.
+
+## 1.1.0
 
 ShipSEO for everyone, not only developers, from launch feedback: most small businesses, trades and individuals edit their site in Wix, Squarespace, WordPress or Shopify and will never open a terminal.
 
@@ -10,8 +49,27 @@ ShipSEO for everyone, not only developers, from launch feedback: most small busi
 - `shipseo check` also writes `fixes.md`, the same to-do list, next to `report.md`. `--platform wix|squarespace|wordpress|shopify|webflow|godaddy|other` overrides detection.
 - Platform detection: each page records `platform` and, on WordPress, `seoPlugin` (Yoast SEO, Rank Math, All in One SEO, SEOPress). The web report carries the site's `platform` and `seoPlugin`.
 - Severity by context. `canonical.missing` is low when the site shows no parameter URLs, no http or www copy answering without a redirect, and no shared titles; medium otherwise, with the reason in the evidence. `hreflang.no-self` is now high: without a self-reference the whole set can be ignored.
-- Two new checks (52 in all): `sitemap.lastmod-format` (low) flags lastmod values that are not W3C Datetime, such as a time with no time zone; `sitemap.curly-quotes` (high in the markup, medium in URLs) flags curly quotes that a word processor put in the sitemap. `SitemapInfo.quality` records both.
+- Two new checks: `sitemap.lastmod-format` (low) flags lastmod values that are not W3C Datetime, such as a time with no time zone; `sitemap.curly-quotes` (high in the markup, medium in URLs) flags curly quotes that a word processor put in the sitemap. `SitemapInfo.quality` records both.
 - The gov.uk line in [docs/proof/20-sites.md](docs/proof/20-sites.md) is corrected: the noindex on tribunal decisions is almost certainly intended, so the sitemap is the thing to fix.
+- Five new checks for the pages that sell, listed below.
+
+Five checks for the pages that sell:
+
+- `schema.product-incomplete`: Product markup without name, image, or an Offer with price, priceCurrency and availability (or a real review or rating). Medium when the page is not eligible for product rich results.
+- `schema.localbusiness-incomplete`: LocalBusiness-type markup without name or address (needed for local results), or without phone, opening hours or url.
+- `schema.service-incomplete`: Service markup that does not say what, by whom (provider) or where (areaServed).
+- `schema.offer-unmarked`: a page that shows a price and a short buy, book or quote button or link, with no Product, Offer, Service or similar markup. Headline links that merely contain "book a" do not count.
+- `schema.page-missing`: an indexable page (not the home page) with no structured data at all.
+
+The report now lists checks with nothing to look at (no articles, no products, no services, no home Organization) under "Nothing to check" instead of counting them as passed.
+
+From the second round of feedback (20 December), every item listed with its proof on the new [You asked, we built](https://nate-dawg-519.github.io/shipseo/requests/) page:
+
+- Findings grouped by cause. `report.md` now opens with **By cause**: stops pages being found or indexed, mixed or wrong signals, how you show up in results, housekeeping. The first group is usually short; read it first. Every list in the report, `fixes.md` and the web checker is ordered the same way, and the web checker labels each problem with its group. `causeOf(id)` is exported, and `fix-guides.json` carries the table.
+- New check `robots.noindex-conflict` (58 in all): the robots meta tag, the googlebot meta tag and the X-Robots-Tag header disagree (one says index, another noindex), so Google follows the stricter one. High when the sitemap lists the page, medium otherwise. It also flags Noindex lines in robots.txt, which Google has ignored since September 2019.
+- Noindex is now read from the googlebot meta tag and from `X-Robots-Tag: none` as well, in every check that skips noindex pages.
+- Impact ranking. With a Search Console export (`--gsc`) the By cause tables show the clicks and impressions of the pages each check touches (the whole site's for robots.txt and sitemap findings), and equally serious checks are ranked by that traffic. Severity still comes first: a page that is wrongly noindexed earns nothing, so its traffic says nothing about the fix. `impactOf()` is exported and `GscData.pageStats` holds per-page totals.
+- Proof: a local before and after run (`npx tsx scripts/proof-feedback.ts`) on a test site with a problem in every group, written to [docs/proof/feedback/](docs/proof/feedback/README.md).
 
 Security hardening, with a public [security page](https://nate-dawg-519.github.io/shipseo/security/) that links each claim to its evidence. The security work changes no checks or findings.
 

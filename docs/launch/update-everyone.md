@@ -11,6 +11,6 @@ Thanks for all the feedback, it changed the tool. What shipped:
 - **Two new sitemap checks:** lastmod values that are not W3C Datetime (a time without a time zone is the usual one), and curly quotes in the sitemap XML.
 - **gov.uk correction.** I said the noindex and the sitemap disagreed without saying which was wrong. The noindex on tribunal decisions is almost certainly deliberate, so the sitemap is the bug. The write-up now says so.
 
-Who it is for, plainly: if you edit your site in a builder, use the web checker: https://nate-dawg-519.github.io/shipseo/check/ . If your site is code in a repo, the agent skill fixes it and opens one verified PR. Same 52 checks either way.
+Who it is for, plainly: if you edit your site in a builder, use the web checker: https://nate-dawg-519.github.io/shipseo/check/ . If your site is code in a repo, the agent skill fixes it and opens one verified PR. Same 58 checks either way.
 
 Keep it coming.

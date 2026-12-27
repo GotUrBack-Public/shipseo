@@ -1,5 +1,6 @@
 import type { CrawlResult, Finding, Severity } from "./types.js";
 import { PLATFORMS, platformLabel, sitePlatform, type Platform } from "./platform.js";
+import { CAUSE_RANK, CAUSE_SHORT, causeOf, causeTable, type Cause } from "./causes.js";
 
 /**
  * Plain-English fixes for people who edit their site in a browser (Wix, Squarespace, WordPress, Shopify)
@@ -32,6 +33,8 @@ export interface PlainGuide {
   platforms?: Partial<Record<Platform, PlatformSteps>>;
   /** What to type into the platform's help search when a menu has moved. */
   search: string;
+  /** Leave it off the main to-do list and under "Can wait": optional or low-value for most small sites. */
+  later?: boolean;
 }
 
 // Shared step sets. Several checks are fixed in the same panel.
@@ -225,6 +228,92 @@ const EDGE: Partial<Record<Platform, PlatformSteps>> = {
 };
 
 const GUIDES: Record<string, PlainGuide> = {
+  "robots.site-blocked": {
+    title: "Google is told not to show your site at all",
+    why: "Your site cannot appear in Google until this is fixed. Nothing else on this list matters as much.",
+    who: "you",
+    steps: [
+      "This is usually a setting left on from when the site was being built.",
+      'If robots.txt has "Disallow: /", remove that line (keep any narrower rules you meant). If the home page says noindex, switch off the "hide from search engines" setting.',
+    ],
+    platforms: {
+      wix: { steps: ["In your dashboard, open the SEO tools and search for robots.txt editor. Remove any Disallow: / line, then save.", 'Also open the home page\'s SEO basics and make sure "Let search engines index this page" is on.'], who: "you" },
+      squarespace: { steps: ['Go to Settings > Crawlers (or Site visibility) and make sure the site is not hidden from search engines, then check the home page\'s Page settings > SEO and untick "Hide page from search results".'], who: "you" },
+      wordpress: { steps: ['Go to Settings > Reading and untick "Discourage search engines from indexing this site", then Save.', "If it is still blocked, open your SEO plugin's robots.txt editor (Yoast: Tools > File editor) and remove Disallow: /."], who: "you" },
+      shopify: { steps: ["Remove the password page: Online Store > Preferences > Password protection, untick Restrict access.", "If robots.txt.liquid was edited in your theme, ask a developer to remove Disallow: /."], who: "you" },
+      webflow: { steps: ["Go to Site settings > SEO and clear Disallow: / from the robots.txt box. Check the Webflow subdomain indexing setting too, then publish."], who: "you" },
+      godaddy: { steps: ["In the editor, open Settings > SEO (or Site settings) and make sure search engine visibility is on, then publish."], who: "you" },
+    },
+    search: "hide site from search engines robots.txt",
+  },
+  "local.phone-not-tappable": {
+    title: "People on phones cannot tap your number to call you",
+    why: "Most local customers find you on a phone. A number they have to copy by hand loses calls.",
+    who: "you",
+    steps: ["Turn your phone number into a phone link (a call button) in the header, footer and contact page."],
+    platforms: {
+      wix: { steps: ['Select the number in the editor, click the link icon, choose Phone and type your number. Or add a Click to Call button from Add > Button.'], who: "you" },
+      squarespace: { steps: ["Highlight the number in a text block, click the link icon and enter tel: followed by your number, for example tel:+441130000000."], who: "you" },
+      wordpress: { steps: ["Highlight the number in the editor, click the link icon and enter tel: followed by your number, for example tel:+441130000000. Do the same in the header and footer widgets."], who: "you" },
+      shopify: { steps: ["In the theme editor, edit the text that shows your number, select it and add a link to tel: followed by your number."], who: "you" },
+      webflow: { steps: ["Select the number, open the link settings, choose Phone and enter the number, then publish."], who: "you" },
+      godaddy: { steps: ["Edit the section with your number and use the phone link or Call button option, then publish."], who: "you" },
+    },
+    search: "click to call phone link",
+  },
+  "local.contact-details-missing": {
+    title: "Customers cannot find your opening hours or how to reach you",
+    why: "People and Google look for a phone number, opening hours and a map before they visit or call. Missing details send them elsewhere.",
+    who: "you",
+    steps: [
+      "On the home or contact page, show as text: your phone number, opening hours and a link to your Google Business Profile (or an embedded map).",
+      "If you visit customers rather than them visiting you, you can leave the street address out. Keep everything the same as your Google Business Profile.",
+    ],
+    platforms: BUSINESS,
+    search: "opening hours contact map",
+  },
+  "local.nap-mismatch": {
+    title: "Your address is not the same everywhere on your site",
+    why: "Google trusts a business whose name, address and phone agree everywhere. A mismatch can send customers to the wrong place or weaken your local listing.",
+    who: "you",
+    steps: [
+      "Find the old or wrong address: it is usually in your builder's business settings or SEO plugin, which writes the details search engines read.",
+      "Make it match the address on your contact page, footer and Google Business Profile.",
+    ],
+    platforms: BUSINESS,
+    search: "business address settings",
+  },
+  "local.free-subdomain": {
+    title: "Your site is on a free builder address, not your own domain",
+    why: "An address like yourname.godaddysites.com looks temporary, is harder to remember, and is not yours to keep if you change builder.",
+    who: "you",
+    steps: ["Buy a domain name (from about £10 a year) and connect it in your builder's domain settings. The free address then sends visitors to it."],
+    platforms: {
+      wix: { steps: ["In your dashboard go to Domains > Connect a domain you already own, or Buy a domain. Wix needs a paid plan for this."], who: "you" },
+      squarespace: { steps: ["Go to Settings > Domains and buy or connect a domain."], who: "you" },
+      shopify: { steps: ["Go to Settings > Domains and buy or connect a domain, then set it as primary."], who: "you" },
+      webflow: { steps: ["Add a site plan, then go to Site settings > Publishing > Custom domains and connect your domain."], who: "you" },
+      godaddy: { steps: ["In your GoDaddy account, buy a domain, then in Website Builder go to Settings > Domain and connect it."], who: "you" },
+    },
+    search: "connect custom domain",
+  },
+  "content.leftover-template": {
+    title: "Your site still has starter pages or placeholder text",
+    why: '"Hello world!", "Sample Page", lorem ipsum or pages called about-5 look unfinished to customers, and Google may show them.',
+    who: "you",
+    steps: [
+      "Delete starter pages and posts you do not use, and replace any placeholder text.",
+      "Rename pages with numbered or copied addresses (about-5, new-page-4, copy-of-home) to clean ones, and redirect the old address.",
+    ],
+    platforms: {
+      wix: { steps: ["Open Pages & Menu, delete pages you do not use. For numbered pages, open SEO basics and change the URL slug, and let Wix add the redirect."], who: "you" },
+      squarespace: { steps: ["Open Pages and delete unused pages. For numbered pages, open Page settings and change the URL slug, then add the old one under Settings > Developer tools > URL mappings."], who: "you" },
+      wordpress: { steps: ['Delete the "Hello world!" post and "Sample Page" (Posts and Pages, then empty the Bin). Rename the "Uncategorized" category under Posts > Categories.', "Change numbered permalinks in each page's settings, and add a redirect with the free Redirection plugin."], who: "you" },
+      shopify: { steps: ["Delete unused pages under Online Store > Pages. When you change a page's URL handle, tick Create a URL redirect."], who: "you" },
+      webflow: { steps: ["Delete unused pages in the Pages panel, change numbered slugs in page settings, and add 301 redirects under Site settings > Publishing."], who: "you" },
+    },
+    search: "delete page change url",
+  },
   "http.origin-redirect": {
     title: "Your site address does not settle on one version",
     why: "Visitors and Google can land on http, https, www and non-www copies; each extra hop wastes time and splits trust between copies.",
@@ -371,6 +460,18 @@ const GUIDES: Record<string, PlainGuide> = {
     platforms: NOINDEX,
     search: "hide page from search engines",
   },
+  "robots.noindex-conflict": {
+    title: "Your site gives Google mixed messages about hiding pages",
+    why: "One setting says show this page in Google and another says hide it. Google always obeys the hide, so the page stays out of search. Rules written in robots.txt as Noindex are ignored completely.",
+    who: "developer",
+    steps: [
+      "Decide whether each page listed should be found in Google.",
+      "Make every setting say the same thing: the page's own search setting, any SEO plugin or app setting, and any header your host adds.",
+      "If robots.txt has Noindex lines, remove them and use the page's own hide-from-search setting instead.",
+    ],
+    platforms: NOINDEX,
+    search: "hide page from search engines",
+  },
   "robots.blocked-in-sitemap": {
     title: "Your robots.txt blocks pages that your sitemap lists",
     why: "Google cannot read pages that robots.txt blocks, so listing them wastes its time.",
@@ -500,6 +601,53 @@ const GUIDES: Record<string, PlainGuide> = {
     platforms: { wordpress: { steps: ["Check your theme shows author and date, and in Yoast SEO make sure posts are set as articles (Settings > Content types > Posts)."], who: "you" } },
     search: "blog post author date",
   },
+  "schema.product-incomplete": {
+    title: "Product pages are missing price, stock or photo details for Google",
+    why: "Without a price, currency and stock status in the page's product details, Google cannot show price and availability under your listing.",
+    who: "you",
+    steps: [
+      "For each product listed, make sure it has a price, a main photo and a stock status set in your shop settings.",
+      "If your shop builder already fills these in and the check still fails, your theme or a plugin is writing incomplete product details: ask your web designer or the theme's support.",
+    ],
+    platforms: {
+      shopify: { steps: ["Check each product has a price, an image and inventory tracking in Products. Most themes write the details from these; if the check still fails, ask the theme's developer."], who: "you" },
+      wordpress: { steps: ["In WooCommerce, check each product has a regular price, a product image and a stock status. If the check still fails, your SEO plugin's product settings or the theme is the place to look."], who: "you" },
+    },
+    search: "product structured data price availability",
+  },
+  "schema.localbusiness-incomplete": {
+    title: "Your business details for Google are missing an address, phone or opening hours",
+    why: "Google uses these details for local results and maps; without a name and address it cannot use them at all.",
+    who: "you",
+    steps: ["Fill in your business name, full address, phone number and opening hours in your site's business settings, exactly as they appear on your contact page."],
+    platforms: BUSINESS,
+    search: "business information address opening hours",
+  },
+  "schema.service-incomplete": {
+    title: "Your service pages do not say clearly what you offer, who you are or where",
+    why: "Search engines and AI assistants match services to people by what, who and where; missing pieces make that harder.",
+    who: "developer",
+    steps: ["Ask your web designer to complete the service details on these pages: the service name, a short description, your business as the provider, and the areas you cover."],
+    search: "service structured data",
+  },
+  "schema.offer-unmarked": {
+    title: "Pages that sell something have no product details for Google",
+    why: "These pages show a price and a buy or book button, but nothing tells search engines what is for sale, so they cannot show price or stock in results.",
+    who: "developer",
+    steps: [
+      "If these are products in your shop, check they are set up as products in the shop section, not as ordinary pages.",
+      "Otherwise ask your web designer to add product or service details (name, price, currency, availability) to these pages.",
+    ],
+    search: "add product structured data to page",
+  },
+  "schema.page-missing": {
+    title: "Some pages have no extra details for search engines",
+    why: "Structured details tell search engines and AI assistants what a page is (a product, a service, an article); pages without them are understood less well.",
+    who: "developer",
+    steps: ["Ask your web designer to add structured details to the page templates listed, starting with the pages that sell or explain what you do."],
+    search: "structured data",
+    later: true,
+  },
   "og.missing": {
     title: "Pages have no preview for social media",
     why: "When someone shares your page on Facebook, WhatsApp or LinkedIn, it shows without a picture or proper title.",
@@ -611,6 +759,7 @@ const GUIDES: Record<string, PlainGuide> = {
     steps: ["No action needed if this is what you want. If you would rather allow training, remove the GPTBot, ClaudeBot or Google-Extended lines from robots.txt."],
     platforms: ROBOTS_AI,
     search: "robots.txt AI crawlers",
+    later: true,
   },
   "ai.pages-blocked-for-ai": {
     title: "Some pages are blocked for AI search assistants",
@@ -635,6 +784,7 @@ const GUIDES: Record<string, PlainGuide> = {
     steps: ["Break each long page listed into sections with Heading 2 subheadings, ideally phrased as the questions customers ask."],
     platforms: HEADING,
     search: "headings",
+    later: true,
   },
   "ai.llms-txt-missing": {
     title: "No llms.txt file (optional)",
@@ -648,6 +798,7 @@ const GUIDES: Record<string, PlainGuide> = {
       shopify: { steps: ["Optional. A developer or an llms.txt app can add it; skip it if neither is to hand."], who: "developer" },
     },
     search: "llms.txt",
+    later: true,
   },
   "ai.llms-txt-thin": {
     title: "Your llms.txt file is nearly empty",
@@ -655,6 +806,7 @@ const GUIDES: Record<string, PlainGuide> = {
     who: "developer",
     steps: ["Add a heading with your business name, one line saying what you do, and links to your most important pages."],
     search: "llms.txt",
+    later: true,
   },
 };
 
@@ -677,6 +829,8 @@ export interface PlainFix {
   id: string;
   severity: Severity;
   priority: string;
+  /** Why it matters: stops indexing, mixed signals, how you show up, housekeeping */
+  cause: Cause;
   title: string;
   why: string;
   who: Who;
@@ -688,6 +842,8 @@ export interface PlainFix {
   evidence: string;
   /** Ready to paste into an email to a developer or the platform's support. */
   message: string;
+  /** Optional or low value for most small sites, or something only the builder can change and rarely matters: listed under "Can wait". */
+  later: boolean;
 }
 
 const SEV_RANK: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3 };
@@ -715,6 +871,18 @@ function fill(s: string, vars: Record<string, string>): string {
   return s.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 }
 
+/**
+ * Whether a fix waits under "Can wait" rather than the main to-do list. Tested on twelve small business sites:
+ * most of their findings were low-value items a Wix or Squarespace owner cannot change. Those stay in the
+ * technical report; the to-do list leads with what the owner can do and what matters.
+ */
+export function isLater(g: PlainGuide | undefined, sev: Severity, who: Who, p: Platform | null): boolean {
+  if (sev === "critical" || sev === "high") return false;
+  if (g?.later) return true;
+  const hosted = !!p && !!PLATFORMS.find((x) => x.id === p)?.hosted;
+  return hosted && sev === "low" && who !== "you";
+}
+
 /** One plain fix per check that fired, worst first, with steps for the site's platform. */
 export function plainFixes(findings: Finding[], opts: { platform?: Platform | null; seoPlugin?: string | null; origin: string }): PlainFix[] {
   const byId = new Map<string, Finding[]>();
@@ -730,13 +898,15 @@ export function plainFixes(findings: Finding[], opts: { platform?: Platform | nu
     const title = g?.title ?? id;
     const steps = (ps?.steps ?? g?.steps ?? [fs[0].fix.recipe]).map((s) => fill(s, vars));
     const evidence = fs[0].evidence;
+    const who = ps?.who ?? g?.who ?? "developer";
     out.push({
       id,
       severity: sev,
       priority: PRIORITY[sev],
+      cause: causeOf(id),
       title,
       why: g?.why ?? "",
-      who: ps?.who ?? g?.who ?? "developer",
+      who,
       steps,
       ...(ps?.help ? { help: ps.help } : {}),
       helpSearch: helpSearchUrl(p, `${g?.search ?? id}`),
@@ -744,9 +914,11 @@ export function plainFixes(findings: Finding[], opts: { platform?: Platform | nu
       count: pages.length,
       evidence,
       message: supportMessage({ origin: opts.origin, title, id, evidence, recipe: fs[0].fix.recipe, pages }),
+      later: isLater(g, sev, who, p),
     });
   }
-  return out.sort((a, b) => SEV_RANK[a.severity] - SEV_RANK[b.severity] || b.count - a.count || a.id.localeCompare(b.id));
+  // What stops indexing first, then mixed signals, then appearance, then housekeeping; worst first inside each.
+  return out.sort((a, b) => CAUSE_RANK[a.cause] - CAUSE_RANK[b.cause] || SEV_RANK[a.severity] - SEV_RANK[b.severity] || b.count - a.count || a.id.localeCompare(b.id));
 }
 
 /** A short, polite message the owner can send to a developer, designer or the platform's support. */
@@ -775,6 +947,26 @@ export function supportMessage(x: { origin: string; title: string; id: string; e
   ].join("\n");
 }
 
+/**
+ * What a site owner must read before anything else: the whole site is hidden from Google, or the crawl could
+ * see so little of the site that the rest of the list is not the full story. Shared by fixes.md, report.md and the web checker.
+ */
+export function headlines(result: Pick<CrawlResult, "findings" | "summary" | "context">): { blocked: string | null; fewPages: string | null } {
+  const blockedF = result.findings.find((f) => f.id === "robots.site-blocked");
+  const blocked = blockedF
+    ? `Google cannot show your site at all right now. ${blockedF.evidence.charAt(0).toUpperCase()}${blockedF.evidence.slice(1)}. Fix this first: it is usually one setting, and nothing else on this list matters until it is done.`
+    : null;
+  const n = result.summary.pages;
+  const robotsStopped = !!blockedF || (result.context.crawl.robotsSkipped ?? 0) > 0;
+  const fewPages =
+    n <= 2 && !result.context.crawl.hitMax
+      ? robotsStopped
+        ? `We could only check ${n} page${n === 1 ? "" : "s"} of your site, because your robots.txt asks crawlers like ours to stay out of the rest. Once that is fixed, check again for the full picture.`
+        : `We could only see ${n} page${n === 1 ? "" : "s"} of your site. That often means the menu is built by scripts, which some search engines and AI assistants cannot follow either, or that the site really is that small. Everything below covers only what we could see.`
+      : null;
+  return { blocked, fewPages };
+}
+
 /** The fixes as a checklist anyone can follow: written to fixes.md by the CLI and offered as a download by the web checker. */
 export function renderPlainFixes(result: CrawlResult, opts: { platform?: Platform | null } = {}): string {
   const detected = sitePlatform(result.context);
@@ -790,22 +982,31 @@ export function renderPlainFixes(result: CrawlResult, opts: { platform?: Platfor
       : "We could not tell which website builder your site uses, so the steps are general. If you use one, run again with --platform wix, squarespace, wordpress, shopify, webflow or godaddy.",
   );
   L.push("");
+  const head = headlines(result);
+  if (head.blocked) L.push(`> **Fix this first.** ${head.blocked}`, "");
+  if (head.fewPages) L.push(`> **Only part of the site was checked.** ${head.fewPages}`, "");
   if (!fixes.length) {
     L.push("Nothing to fix. Well done.");
     return L.join("\n") + "\n";
   }
-  L.push(`${fixes.length} thing${fixes.length === 1 ? "" : "s"} to fix, most important first. Tick them off as you go, then check the site again to confirm each one.`);
+  const now = fixes.filter((f) => !f.later);
+  const later = fixes.filter((f) => f.later);
+  L.push(
+    now.length
+      ? `${now.length} thing${now.length === 1 ? "" : "s"} to fix, most important first.${later.length ? ` ${later.length} more can wait (listed at the end).` : ""} Tick them off as you go, then check the site again to confirm each one.`
+      : `Good news: nothing needs fixing now. ${later.length} small thing${later.length === 1 ? "" : "s"} can wait until you have time.`,
+  );
   L.push("");
   const order: Who[] = ["you", "developer", "platform"];
   for (const who of order) {
-    const group = fixes.filter((f) => f.who === who);
+    const group = now.filter((f) => f.who === who);
     if (!group.length) continue;
     L.push(`## ${WHO_LABEL[who]}`);
     L.push("");
     for (const f of group) {
       L.push(`### [ ] ${f.title}`);
       L.push("");
-      L.push(`**${f.priority}.** ${f.why}${f.count > 1 ? ` Affects ${f.count} pages.` : ""}`);
+      L.push(`**${f.priority}** (${CAUSE_SHORT[f.cause].toLowerCase()}). ${f.why}${f.count > 1 ? ` Affects ${f.count} pages.` : ""}`);
       L.push("");
       f.steps.forEach((s, i) => L.push(`${i + 1}. ${s}`));
       L.push("");
@@ -826,6 +1027,14 @@ export function renderPlainFixes(result: CrawlResult, opts: { platform?: Platfor
       }
     }
   }
+  if (later.length) {
+    L.push("## Can wait");
+    L.push("");
+    L.push(now.length ? "Optional, or small things your website builder mostly looks after. Worth a look once everything above is done." : "Optional, or small things your website builder mostly looks after.");
+    L.push("");
+    for (const f of later) L.push(`- ${f.title}${f.count > 1 ? ` (${f.count} pages)` : ""}. ${f.why}`);
+    L.push("");
+  }
   L.push("---");
   L.push("");
   L.push(`Made with ShipSEO ${result.shipseo}, free and open source: https://nate-dawg-519.github.io/shipseo/`);
@@ -833,6 +1042,13 @@ export function renderPlainFixes(result: CrawlResult, opts: { platform?: Platfor
 }
 
 /** Everything the web checker needs to render plain fixes in the browser, with no server round trip. */
-export function fixGuidesAsset(): { platforms: typeof PLATFORMS; priority: typeof PRIORITY; who: typeof WHO_LABEL; guides: Record<string, PlainGuide> } {
-  return { platforms: PLATFORMS, priority: PRIORITY, who: WHO_LABEL, guides: GUIDES };
+export function fixGuidesAsset(): {
+  platforms: typeof PLATFORMS;
+  priority: typeof PRIORITY;
+  who: typeof WHO_LABEL;
+  causes: Record<string, Cause>;
+  causeLabels: typeof CAUSE_SHORT;
+  guides: Record<string, PlainGuide>;
+} {
+  return { platforms: PLATFORMS, priority: PRIORITY, who: WHO_LABEL, causes: causeTable(Object.keys(GUIDES)), causeLabels: CAUSE_SHORT, guides: GUIDES };
 }

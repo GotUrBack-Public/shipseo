@@ -63,6 +63,8 @@ A check only ships if it can say how to fix the problem and how to prove it is f
 
 Issues labelled [good first issue](https://github.com/nate-dawg-519/shipseo/labels/good%20first%20issue) are small and well described. [help wanted](https://github.com/nate-dawg-519/shipseo/labels/help%20wanted) marks bigger ones the maintainer would welcome help with. How the project is run week to week is in [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
+Reviewing other people's pull requests is one of the most useful things you can do. Leave an approving review when a change looks right to you: a review from someone other than the author counts towards the project's [OpenSSF Scorecard](docs/SCORECARD.md#code-review-and-contributors).
+
 ## Licence of contributions
 
 By contributing you agree that your contribution is licensed under the project's licence (see [LICENSE](LICENSE)), as section 5 of the Apache License 2.0 sets out. You keep the copyright in your work.

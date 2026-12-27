@@ -10,6 +10,15 @@ const ARTICLE = JSON.stringify({
   author: { "@type": "Person", name: "A Person" },
 });
 
+const PRODUCT = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: "Brand Pro plan",
+  image: "https://example.com/pro.png",
+  offers: { "@type": "Offer", price: "49.00", priceCurrency: "GBP", availability: "https://schema.org/InStock", url: "https://example.com/pricing/" },
+});
+const WEBPAGE = JSON.stringify({ "@context": "https://schema.org", "@type": "WebPage", name: "A translated page" });
+
 export function goodSite(origin: string): Site {
   const urls = ["/", "/about/", "/pricing/", "/zh-hans/", "/zh-hant-tw/", "/sr-latn-rs/"];
   // A correct hreflang set using script subtags and a UN M.49 area. Every page lists the whole set, itself included.
@@ -53,6 +62,8 @@ export function goodSite(origin: string): Site {
         title: "Pricing for the Brand test fixture | Brand",
         description: "Plans and prices for the fixture, with a description that is distinct from every other page on the site.",
         canonical: `${origin}/pricing/`,
+        jsonLd: [PRODUCT],
+        html: ["<p>Pro plan: £49.00 a month</p>", "<button>Add to basket</button>"],
         links: ["/", "/about/"],
       }),
     },
@@ -62,6 +73,7 @@ export function goodSite(origin: string): Site {
         description: "The simplified Chinese page of the fixture, part of a correct hreflang set with script subtags that must pass.",
         canonical: `${origin}/zh-hans/`,
         lang: "zh-Hans",
+        jsonLd: [WEBPAGE],
         hreflang: set,
         links: ["/"],
       }),
@@ -72,6 +84,7 @@ export function goodSite(origin: string): Site {
         description: "The traditional Chinese page for Taiwan, listing the same hreflang set as its siblings so reciprocity holds.",
         canonical: `${origin}/zh-hant-tw/`,
         lang: "zh-Hant-TW",
+        jsonLd: [WEBPAGE],
         hreflang: set,
         links: ["/"],
       }),
@@ -82,6 +95,7 @@ export function goodSite(origin: string): Site {
         description: "The Serbian Latin-script page for Serbia, the third member of the fixture's hreflang set, also es-419 here.",
         canonical: `${origin}/sr-latn-rs/`,
         lang: "sr-Latn-RS",
+        jsonLd: [WEBPAGE],
         hreflang: set,
         links: ["/"],
       }),
@@ -89,9 +103,17 @@ export function goodSite(origin: string): Site {
   };
 }
 
+const SELLING = (path: string, title: string, jsonLd: string[], html: string[] = []) => ({
+  [path]: { body: page({ title, description: `${title}: a fixture page with its own description, long enough to pass the length check.`, jsonLd, html }) },
+});
+
 export function badSite(origin: string): Site {
   const sitemapUrls = ["/", "/dup-a/", "/dup-b/", "/noindex/", "/blocked/page/", "/missing/", "/canon-loop-a/", "/short/", "/generic/"];
   return {
+    ...SELLING("/shop/widget/", "Blue widget, the product page", ['{"@context":"https://schema.org","@type":"Product","name":"Blue widget","offers":{"@type":"Offer","priceCurrency":"GBP"}}']),
+    ...SELLING("/services/repair/", "Widget repair, the service page", ['{"@context":"https://schema.org","@type":"Service","name":"Widget repair"}']),
+    ...SELLING("/visit/", "Visit the widget shop in person", ['{"@context":"https://schema.org","@type":"Store","name":"Widget shop"}']),
+    ...SELLING("/buy/", "Buy a red widget today", [], ["<p>Red widget £19.99</p>", '<a class="btn" href="/basket/">Add to basket</a>']),
     "/robots.txt": {
       body: `User-agent: *\nDisallow: /blocked/\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: PerplexityBot\nDisallow: /\n\nUser-agent: OAI-SearchBot\nDisallow: /dup-a/\n`,
     },
@@ -109,7 +131,7 @@ export function badSite(origin: string): Site {
         og: false,
         words: 20,
         jsonLd: ['{"@type": "Thing", "name": "x",}', '{"@type": "Thing", "name": "no context"}'],
-        links: ["/dup-a/", "/dup-b/", "/noindex/", "/canon-loop-a/", "/orphan/", "/chain/", "/broken/", "/short/", "/generic/", "/long-title/", "/short-desc/", "/news/page/2/", "/article/orphan/", "/orphan/@TrackLink", "/en/", "/es/"],
+        links: ["/dup-a/", "/dup-b/", "/noindex/", "/canon-loop-a/", "/orphan/", "/chain/", "/broken/", "/short/", "/generic/", "/long-title/", "/short-desc/", "/news/page/2/", "/article/orphan/", "/orphan/@TrackLink", "/en/", "/es/", "/shop/widget/", "/services/repair/", "/visit/", "/buy/"],
         images: ['<img src="/no-alt.png">', '<img src="/has-alt.png" alt="ok">'],
       }),
     },

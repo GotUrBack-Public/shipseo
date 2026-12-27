@@ -1,0 +1,568 @@
+{
+  "shipseo": "1.1.0",
+  "context": {
+    "origin": "https://nate-dawg-519.github.io",
+    "fetchOrigin": "https://nate-dawg-519.github.io",
+    "startedAt": "2026-12-20T13:56:34.349Z",
+    "robots": {
+      "found": false,
+      "status": 404,
+      "raw": "",
+      "groups": [],
+      "sitemaps": []
+    },
+    "sitemap": {
+      "found": true,
+      "urlsTried": [
+        "https://nate-dawg-519.github.io/sitemap.xml",
+        "https://nate-dawg-519.github.io/sitemap_index.xml",
+        "https://nate-dawg-519.github.io/shipseo/sitemap.xml"
+      ],
+      "statuses": {
+        "https://nate-dawg-519.github.io/sitemap.xml": 404,
+        "https://nate-dawg-519.github.io/sitemap_index.xml": 404,
+        "https://nate-dawg-519.github.io/shipseo/sitemap.xml": 200
+      },
+      "source": "https://nate-dawg-519.github.io/shipseo/sitemap.xml",
+      "valid": true,
+      "urls": [
+        "https://nate-dawg-519.github.io/shipseo/",
+        "https://nate-dawg-519.github.io/shipseo/guide/",
+        "https://nate-dawg-519.github.io/shipseo/check/",
+        "https://nate-dawg-519.github.io/shipseo/security/"
+      ],
+      "urlCount": 4,
+      "lastmodCount": 4,
+      "quality": {
+        "lastmodInvalid": 0,
+        "lastmodExamples": [],
+        "curlyInMarkup": 0,
+        "curlyInLoc": 0,
+        "curlyExamples": [],
+        "curlyFiles": []
+      }
+    },
+    "llmsTxt": {
+      "found": true,
+      "status": 200,
+      "url": "https://nate-dawg-519.github.io/shipseo/llms.txt",
+      "startsWithH1": true,
+      "linkCount": 10,
+      "bytes": 2265
+    },
+    "pages": [
+      {
+        "url": "https://nate-dawg-519.github.io/shipseo/",
+        "requestedUrl": "https://nate-dawg-519.github.io/shipseo/",
+        "status": 200,
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8",
+        "fetchMs": 31,
+        "title": "ShipSEO: SEO fixes as pull requests",
+        "description": "ShipSEO crawls your site, fixes technical SEO in your repository, rebuilds it, re-crawls to prove every fix, and opens one pull request. Free and open source.",
+        "h1s": [
+          "ShipSEO produces a pull request."
+        ],
+        "canonical": "https://nate-dawg-519.github.io/shipseo/",
+        "canonicalRaw": "https://nate-dawg-519.github.io/shipseo/",
+        "robotsMeta": null,
+        "xRobotsTag": null,
+        "lang": "en-GB",
+        "viewport": "width=device-width, initial-scale=1",
+        "og": {
+          "title": "ShipSEO produces a pull request.",
+          "description": "Crawl, fix in the repo, verify, ship. 50 tested checks. Node only, no API keys.",
+          "image": "https://nate-dawg-519.github.io/shipseo/og.png"
+        },
+        "jsonLd": [
+          {
+            "raw": "{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"WebSite\",\n      \"name\": \"ShipSEO\",\n      \"url\": \"https://nate-dawg-519.github.io/shipseo/\",\n      \"inLanguage\": \"en-GB\"\n    },\n    {\n      \"@type\": \"SoftwareApplication\",\n      \"name\": \"ShipSEO\",\n      \"description\": \"Free, open source technical SEO and GEO tool. Crawls a site, fixes problems in its repository, re-crawls to prove each fix, and opens one pull request. Checks AI crawler access, llms.txt and structured data for AI search.\",\n      \"applicationCategory\": \"DeveloperApplication\",\n      \"operatingSystem\": \"macOS, Linux, Windows (Node.js 22 or later)\",\n      \"softwareVersion\": \"1.0.1\",\n      \"license\": \"https://www.apache.org/licenses/LICENSE-2.0\",\n      \"url\": \"https://nate-dawg-519.github.io/shipseo/\",\n      \"downloadUrl\": \"https://www.npmjs.com/package/shipseo\",\n      \"codeRepository\": \"https://github.com/nate-dawg-519/shipseo\",\n      \"offers\": {\n        \"@type\": \"Offer\",\n        \"price\": \"0\",\n        \"priceCurrency\": \"GBP\"\n      },\n      \"author\": {\n        \"@type\": \"Person\",\n        \"name\": \"Nath\",\n        \"url\": \"https://github.com/nate-dawg-519\"\n      },\n      \"isAccessibleForFree\": true,\n      \"keywords\": \"technical SEO, GEO, generative engine optimisation, AI search, llms.txt, robots.txt, structured data, pull request, Claude Code\"\n    },\n    {\n      \"@type\": \"FAQPage\",\n      \"mainEntity\": [\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Is ShipSEO free?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Yes. ShipSEO is free and open source under the Apache 2.0 licence. The 50 built-in checks need no account, no API key and no paid SEO tool. Optional providers for rankings, Core Web Vitals and AI citations use keys you hold, with a spending cap you set.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Does ShipSEO check GEO and AI search visibility?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Yes. It checks whether AI search and answer engines can reach and quote your site: robots.txt rules for OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot, bingbot, Applebot and the training crawlers, CDN rules that block AI crawlers while robots.txt allows them, nosnippet tags that keep pages out of Google's AI Overviews, llms.txt, structured data that ties your site to its other profiles, and long pages with no sections an answer engine can quote.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Will it rewrite my content?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"No. It changes titles, descriptions, canonicals, robots rules, sitemaps, redirects, structured data, alt text, share tags and llms.txt. Your articles and page copy stay as they are unless you ask.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"What stops it making things worse?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Each finding is marked safe or not. Safe means adding something missing or repointing something broken. By default only safe fixes are made; anything that changes an existing value goes in the pull request as a recommendation for you to decide. And nothing is opened until a fresh crawl of your build shows the problem gone and nothing new broken.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Which frameworks does it understand?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Next.js, Astro, SvelteKit, Hugo, Jekyll, Eleventy, plain HTML and custom build scripts. WordPress sites get a report with the exact fixes, since the settings live in the database rather than a repository.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Do I need API keys or a paid SEO tool?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"No. The 57 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, shipseo connect shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Where does my data go?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Nowhere. Every request the crawler makes goes through an allowlist of your site, your local build and any provider you connected; anything else is refused before it is sent, and the report lists the hosts contacted. No telemetry, no account. Keys are scrubbed from every report and log. When you run the skills inside an AI coding agent, that agent sends the results to its model provider as part of your session, as it does with everything else in the session; the CLI on its own sends nothing.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"What if my site is too big to crawl in one go?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"It tells you. If the crawl stops at its page limit, the report says how many pages were left, so a partial crawl is never presented as the whole site. Raise the limit with --max.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Can I run the crawler in CI?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Yes, that is Watch mode. The GitHub Action checks the URL on every pull request, comments the diff since the baseline in shipseo/before.json, and fails the job on new findings at or above the severity you set. shipseo init https://your-site.com writes the workflow and a .shipseo.json of defaults into the repo. Elsewhere, shipseo check --json and shipseo diff do the same job by hand.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Will the output format change under me?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Not without a major version. Check ids, the finding shape, the baseline file, CLI commands, exit codes and the Action's inputs are frozen in a contract with a test that fails the build if any of it drifts.\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+            "parsed": {
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "name": "ShipSEO",
+                  "url": "https://nate-dawg-519.github.io/shipseo/",
+                  "inLanguage": "en-GB"
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  "name": "ShipSEO",
+                  "description": "Free, open source technical SEO and GEO tool. Crawls a site, fixes problems in its repository, re-crawls to prove each fix, and opens one pull request. Checks AI crawler access, llms.txt and structured data for AI search.",
+                  "applicationCategory": "DeveloperApplication",
+                  "operatingSystem": "macOS, Linux, Windows (Node.js 22 or later)",
+                  "softwareVersion": "1.0.1",
+                  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+                  "url": "https://nate-dawg-519.github.io/shipseo/",
+                  "downloadUrl": "https://www.npmjs.com/package/shipseo",
+                  "codeRepository": "https://github.com/nate-dawg-519/shipseo",
+                  "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "GBP"
+                  },
+                  "author": {
+                    "@type": "Person",
+                    "name": "Nath",
+                    "url": "https://github.com/nate-dawg-519"
+                  },
+                  "isAccessibleForFree": true,
+                  "keywords": "technical SEO, GEO, generative engine optimisation, AI search, llms.txt, robots.txt, structured data, pull request, Claude Code"
+                },
+                {
+                  "@type": "FAQPage",
+                  "mainEntity": [
+                    {
+                      "@type": "Question",
+                      "name": "Is ShipSEO free?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. ShipSEO is free and open source under the Apache 2.0 licence. The 50 built-in checks need no account, no API key and no paid SEO tool. Optional providers for rankings, Core Web Vitals and AI citations use keys you hold, with a spending cap you set."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "Does ShipSEO check GEO and AI search visibility?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. It checks whether AI search and answer engines can reach and quote your site: robots.txt rules for OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot, bingbot, Applebot and the training crawlers, CDN rules that block AI crawlers while robots.txt allows them, nosnippet tags that keep pages out of Google's AI Overviews, llms.txt, structured data that ties your site to its other profiles, and long pages with no sections an answer engine can quote."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "Will it rewrite my content?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. It changes titles, descriptions, canonicals, robots rules, sitemaps, redirects, structured data, alt text, share tags and llms.txt. Your articles and page copy stay as they are unless you ask."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "What stops it making things worse?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Each finding is marked safe or not. Safe means adding something missing or repointing something broken. By default only safe fixes are made; anything that changes an existing value goes in the pull request as a recommendation for you to decide. And nothing is opened until a fresh crawl of your build shows the problem gone and nothing new broken."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "Which frameworks does it understand?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Next.js, Astro, SvelteKit, Hugo, Jekyll, Eleventy, plain HTML and custom build scripts. WordPress sites get a report with the exact fixes, since the settings live in the database rather than a repository."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "Do I need API keys or a paid SEO tool?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. The 57 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, shipseo connect shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "Where does my data go?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Nowhere. Every request the crawler makes goes through an allowlist of your site, your local build and any provider you connected; anything else is refused before it is sent, and the report lists the hosts contacted. No telemetry, no account. Keys are scrubbed from every report and log. When you run the skills inside an AI coding agent, that agent sends the results to its model provider as part of your session, as it does with everything else in the session; the CLI on its own sends nothing."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "What if my site is too big to crawl in one go?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "It tells you. If the crawl stops at its page limit, the report says how many pages were left, so a partial crawl is never presented as the whole site. Raise the limit with --max."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "Can I run the crawler in CI?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes, that is Watch mode. The GitHub Action checks the URL on every pull request, comments the diff since the baseline in shipseo/before.json, and fails the job on new findings at or above the severity you set. shipseo init https://your-site.com writes the workflow and a .shipseo.json of defaults into the repo. Elsewhere, shipseo check --json and shipseo diff do the same job by hand."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "Will the output format change under me?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Not without a major version. Check ids, the finding shape, the baseline file, CLI commands, exit codes and the Action's inputs are frozen in a contract with a test that fails the build if any of it drifts."
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "internalLinks": [
+          "https://nate-dawg-519.github.io/shipseo/guide/",
+          "https://nate-dawg-519.github.io/shipseo/check/",
+          "https://nate-dawg-519.github.io/shipseo/security/"
+        ],
+        "externalLinkCount": 6,
+        "imagesTotal": 0,
+        "imagesMissingAlt": [],
+        "imagesMissingDimensions": [],
+        "hreflang": [],
+        "wordCount": 2317,
+        "generator": null,
+        "framework": null,
+        "htmlBytes": 54553,
+        "inSitemap": true,
+        "subheadings": 21,
+        "googlebotMeta": null,
+        "commerce": {
+          "price": false,
+          "buy": false
+        },
+        "platform": null,
+        "seoPlugin": null
+      },
+      {
+        "url": "https://nate-dawg-519.github.io/shipseo/security/",
+        "requestedUrl": "https://nate-dawg-519.github.io/shipseo/security/",
+        "status": 200,
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8",
+        "fetchMs": 134,
+        "title": "ShipSEO security: every claim, with the proof",
+        "description": "How ShipSEO keeps its code, releases and web checker secure, with public evidence for each claim and commands to verify it yourself.",
+        "h1s": [
+          "Security, with the proof"
+        ],
+        "canonical": "https://nate-dawg-519.github.io/shipseo/security/",
+        "canonicalRaw": "https://nate-dawg-519.github.io/shipseo/security/",
+        "robotsMeta": null,
+        "xRobotsTag": null,
+        "lang": "en-GB",
+        "viewport": "width=device-width, initial-scale=1",
+        "og": {
+          "title": "ShipSEO security, with the proof",
+          "description": "Every claim on this page links to a public result you can check, or a command you can run.",
+          "image": "https://nate-dawg-519.github.io/shipseo/og.png"
+        },
+        "jsonLd": [
+          {
+            "raw": "{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"TechArticle\",\n      \"headline\": \"ShipSEO security, with the proof\",\n      \"description\": \"What is checked on every change to ShipSEO, how releases are signed, how the web checker is protected, and how to verify each claim.\",\n      \"url\": \"https://nate-dawg-519.github.io/shipseo/security/\",\n      \"datePublished\": \"2026-12-19\",\n      \"dateModified\": \"2026-12-19\",\n      \"inLanguage\": \"en-GB\",\n      \"author\": { \"@type\": \"Person\", \"name\": \"Nath\", \"url\": \"https://github.com/nate-dawg-519\" },\n      \"isPartOf\": { \"@type\": \"WebSite\", \"name\": \"ShipSEO\", \"url\": \"https://nate-dawg-519.github.io/shipseo/\" }\n    },\n    {\n      \"@type\": \"BreadcrumbList\",\n      \"itemListElement\": [\n        { \"@type\": \"ListItem\", \"position\": 1, \"name\": \"ShipSEO\", \"item\": \"https://nate-dawg-519.github.io/shipseo/\" },\n        { \"@type\": \"ListItem\", \"position\": 2, \"name\": \"Security\", \"item\": \"https://nate-dawg-519.github.io/shipseo/security/\" }\n      ]\n    }\n  ]\n}",
+            "parsed": {
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "TechArticle",
+                  "headline": "ShipSEO security, with the proof",
+                  "description": "What is checked on every change to ShipSEO, how releases are signed, how the web checker is protected, and how to verify each claim.",
+                  "url": "https://nate-dawg-519.github.io/shipseo/security/",
+                  "datePublished": "2026-12-19",
+                  "dateModified": "2026-12-19",
+                  "inLanguage": "en-GB",
+                  "author": {
+                    "@type": "Person",
+                    "name": "Nath",
+                    "url": "https://github.com/nate-dawg-519"
+                  },
+                  "isPartOf": {
+                    "@type": "WebSite",
+                    "name": "ShipSEO",
+                    "url": "https://nate-dawg-519.github.io/shipseo/"
+                  }
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  "itemListElement": [
+                    {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": "ShipSEO",
+                      "item": "https://nate-dawg-519.github.io/shipseo/"
+                    },
+                    {
+                      "@type": "ListItem",
+                      "position": 2,
+                      "name": "Security",
+                      "item": "https://nate-dawg-519.github.io/shipseo/security/"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "internalLinks": [
+          "https://nate-dawg-519.github.io/shipseo/",
+          "https://nate-dawg-519.github.io/shipseo/guide/",
+          "https://nate-dawg-519.github.io/shipseo/check/",
+          "https://nate-dawg-519.github.io/shipseo/security/"
+        ],
+        "externalLinkCount": 23,
+        "imagesTotal": 4,
+        "imagesMissingAlt": [],
+        "imagesMissingDimensions": [],
+        "hreflang": [],
+        "wordCount": 1470,
+        "generator": null,
+        "framework": null,
+        "htmlBytes": 21835,
+        "inSitemap": true,
+        "subheadings": 11,
+        "googlebotMeta": null,
+        "commerce": {
+          "price": false,
+          "buy": false
+        },
+        "platform": null,
+        "seoPlugin": null
+      },
+      {
+        "url": "https://nate-dawg-519.github.io/shipseo/check/",
+        "requestedUrl": "https://nate-dawg-519.github.io/shipseo/check/",
+        "status": 200,
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8",
+        "fetchMs": 140,
+        "title": "Free SEO check: paste a URL, get a ShipSEO report",
+        "description": "Paste a web address and ShipSEO checks up to 100 pages for SEO and AI search problems, then gives you plain-English fixes for Wix, Squarespace, WordPress or Shopify. Free, no sign-up.",
+        "h1s": [
+          "Check a site"
+        ],
+        "canonical": "https://nate-dawg-519.github.io/shipseo/check/",
+        "canonicalRaw": "https://nate-dawg-519.github.io/shipseo/check/",
+        "robotsMeta": null,
+        "xRobotsTag": null,
+        "lang": "en-GB",
+        "viewport": "width=device-width, initial-scale=1",
+        "og": {
+          "title": "Check a site with ShipSEO",
+          "description": "Paste a URL. Get the technical SEO and AI search problems, split into what you can fix today and what needs a decision.",
+          "image": "https://nate-dawg-519.github.io/shipseo/og.png"
+        },
+        "jsonLd": [],
+        "internalLinks": [
+          "https://nate-dawg-519.github.io/shipseo/",
+          "https://nate-dawg-519.github.io/shipseo/guide/",
+          "https://nate-dawg-519.github.io/shipseo/check/",
+          "https://nate-dawg-519.github.io/shipseo/security/"
+        ],
+        "externalLinkCount": 11,
+        "imagesTotal": 0,
+        "imagesMissingAlt": [],
+        "imagesMissingDimensions": [],
+        "hreflang": [],
+        "wordCount": 690,
+        "generator": null,
+        "framework": null,
+        "htmlBytes": 13902,
+        "inSitemap": true,
+        "subheadings": 8,
+        "googlebotMeta": null,
+        "commerce": {
+          "price": false,
+          "buy": false
+        },
+        "platform": null,
+        "seoPlugin": null
+      },
+      {
+        "url": "https://nate-dawg-519.github.io/shipseo/guide/",
+        "requestedUrl": "https://nate-dawg-519.github.io/shipseo/guide/",
+        "status": 200,
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8",
+        "fetchMs": 161,
+        "title": "ShipSEO guide: install, check, fix, watch and every check explained",
+        "description": "How to install ShipSEO, check a site, turn findings into a verified pull request, add it to CI, and what each of the 57 checks looks for.",
+        "h1s": [
+          "The ShipSEO guide"
+        ],
+        "canonical": "https://nate-dawg-519.github.io/shipseo/guide/",
+        "canonicalRaw": "https://nate-dawg-519.github.io/shipseo/guide/",
+        "robotsMeta": null,
+        "xRobotsTag": null,
+        "lang": "en-GB",
+        "viewport": "width=device-width, initial-scale=1",
+        "og": {
+          "title": "The ShipSEO guide",
+          "description": "Install, check, fix, watch and deep mode, plus a reference for every check, flag and file.",
+          "image": "https://nate-dawg-519.github.io/shipseo/og.png"
+        },
+        "jsonLd": [
+          {
+            "raw": "{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"TechArticle\",\n      \"headline\": \"The ShipSEO guide\",\n      \"description\": \"How to install and use ShipSEO, with a reference for every check, flag and output file.\",\n      \"url\": \"https://nate-dawg-519.github.io/shipseo/guide/\",\n      \"datePublished\": \"2026-12-11\",\n      \"dateModified\": \"2026-12-11\",\n      \"inLanguage\": \"en-GB\",\n      \"author\": { \"@type\": \"Person\", \"name\": \"Nath\", \"url\": \"https://github.com/nate-dawg-519\" },\n      \"isPartOf\": { \"@type\": \"WebSite\", \"name\": \"ShipSEO\", \"url\": \"https://nate-dawg-519.github.io/shipseo/\" }\n    },\n    {\n      \"@type\": \"BreadcrumbList\",\n      \"itemListElement\": [\n        { \"@type\": \"ListItem\", \"position\": 1, \"name\": \"ShipSEO\", \"item\": \"https://nate-dawg-519.github.io/shipseo/\" },\n        { \"@type\": \"ListItem\", \"position\": 2, \"name\": \"Guide\", \"item\": \"https://nate-dawg-519.github.io/shipseo/guide/\" }\n      ]\n    }\n  ]\n}",
+            "parsed": {
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "TechArticle",
+                  "headline": "The ShipSEO guide",
+                  "description": "How to install and use ShipSEO, with a reference for every check, flag and output file.",
+                  "url": "https://nate-dawg-519.github.io/shipseo/guide/",
+                  "datePublished": "2026-12-11",
+                  "dateModified": "2026-12-11",
+                  "inLanguage": "en-GB",
+                  "author": {
+                    "@type": "Person",
+                    "name": "Nath",
+                    "url": "https://github.com/nate-dawg-519"
+                  },
+                  "isPartOf": {
+                    "@type": "WebSite",
+                    "name": "ShipSEO",
+                    "url": "https://nate-dawg-519.github.io/shipseo/"
+                  }
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  "itemListElement": [
+                    {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": "ShipSEO",
+                      "item": "https://nate-dawg-519.github.io/shipseo/"
+                    },
+                    {
+                      "@type": "ListItem",
+                      "position": 2,
+                      "name": "Guide",
+                      "item": "https://nate-dawg-519.github.io/shipseo/guide/"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "internalLinks": [
+          "https://nate-dawg-519.github.io/shipseo/",
+          "https://nate-dawg-519.github.io/shipseo/guide/",
+          "https://nate-dawg-519.github.io/shipseo/check/",
+          "https://nate-dawg-519.github.io/shipseo/security/"
+        ],
+        "externalLinkCount": 17,
+        "imagesTotal": 0,
+        "imagesMissingAlt": [],
+        "imagesMissingDimensions": [],
+        "hreflang": [],
+        "wordCount": 3984,
+        "generator": null,
+        "framework": null,
+        "htmlBytes": 62398,
+        "inSitemap": true,
+        "subheadings": 39,
+        "googlebotMeta": null,
+        "commerce": {
+          "price": true,
+          "buy": false
+        },
+        "platform": null,
+        "seoPlugin": null
+      }
+    ],
+    "linkStatus": {
+      "https://nate-dawg-519.github.io/shipseo/": 200,
+      "https://nate-dawg-519.github.io/shipseo/security/": 200,
+      "https://nate-dawg-519.github.io/shipseo/check/": 200,
+      "https://nate-dawg-519.github.io/shipseo/guide/": 200,
+      "https://nate-dawg-519.github.io/shipseo/og.png": 200
+    },
+    "linkFinal": {},
+    "uaProbe": {
+      "default": 200,
+      "GPTBot": 200,
+      "ClaudeBot": 200,
+      "PerplexityBot": 200,
+      "OAI-SearchBot": 200,
+      "Claude-SearchBot": 200
+    },
+    "originVariants": [
+      {
+        "url": "http://nate-dawg-519.github.io/",
+        "status": 404,
+        "hops": 0,
+        "finalUrl": "http://nate-dawg-519.github.io/"
+      }
+    ],
+    "crawl": {
+      "mode": "discover",
+      "max": 150,
+      "hitMax": false,
+      "queuedNotCrawled": 0,
+      "sitemapTotal": 4,
+      "sitemapSampled": 4,
+      "linkTargets": 1,
+      "linkTargetsChecked": 1,
+      "allowedHosts": [
+        "nate-dawg-519.github.io"
+      ],
+      "refusedRequests": 0,
+      "offsiteRedirects": 0,
+      "requestsByHost": {
+        "nate-dawg-519.github.io": 18
+      },
+      "robotsSkipped": 0
+    },
+    "profile": "default"
+  },
+  "findings": [
+    {
+      "id": "http.origin-redirect",
+      "severity": "medium",
+      "url": "http://nate-dawg-519.github.io/",
+      "evidence": "http://nate-dawg-519.github.io/ lands on http://nate-dawg-519.github.io/ (404) instead of https://nate-dawg-519.github.io/",
+      "fix": {
+        "kind": "redirect",
+        "recipe": "Redirect http://nate-dawg-519.github.io/ straight to https://nate-dawg-519.github.io/ with a single 301 (host and scheme in one rule). On Cloudflare: one redirect rule or Always Use HTTPS plus a www rule that targets https directly.",
+        "safe": false
+      },
+      "verify": "Re-crawl: each origin variant reaches the canonical origin in at most one hop",
+      "data": {
+        "status": 404,
+        "hops": 0,
+        "finalUrl": "http://nate-dawg-519.github.io/"
+      }
+    },
+    {
+      "id": "meta.description.length",
+      "severity": "low",
+      "url": "https://nate-dawg-519.github.io/shipseo/check/",
+      "evidence": "Meta description is 183 characters",
+      "fix": {
+        "kind": "metadata",
+        "recipe": "Trim to 155 characters, front-loading the value.",
+        "safe": false
+      },
+      "verify": "Re-crawl: description is 50 to 160 characters",
+      "data": {
+        "length": 183,
+        "threshold": 160
+      }
+    },
+    {
+      "id": "schema.page-missing",
+      "severity": "low",
+      "url": "https://nate-dawg-519.github.io/shipseo/check/",
+      "evidence": "Indexable page has no structured data at all",
+      "fix": {
+        "kind": "schema",
+        "recipe": "Add JSON-LD in the page template for what the page is: Product or Service for something on sale, SoftwareApplication or WebApplication for a tool or game, Article for a post, plus BreadcrumbList from the page's path. Only values the page shows; when the right type is unclear, ask the owner.",
+        "safe": true
+      },
+      "verify": "Re-crawl: the page has at least one JSON-LD block"
+    }
+  ],
+  "summary": {
+    "pages": 4,
+    "findings": 3,
+    "bySeverity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 2
+    },
+    "safeFixes": 1,
+    "durationMs": 1715
+  }
+}

@@ -10,6 +10,8 @@ export { allChecks, runChecks } from "./checks/index.js";
 export { renderReport, summarise, scopeOf } from "./report.js";
 export { diff, renderDiff, findingKey, normaliseKey } from "./diff.js";
 export { parsePage } from "./page.js";
+export { limitHtml, MAX_DEPTH, MAX_ELEMENTS } from "./html-limits.js";
+export type { LimitedHtml } from "./html-limits.js";
 export { parseRobots, isAllowed, isFullyBlocked } from "./robots.js";
 export { NetworkPolicy, HostNotAllowedError, PrivateAddressError, PortNotAllowedError, isInternalAddress, makePublicLookup, nodeFetch, guardedFetch, redact, redactKnownKeys, KEY_ENV_VARS } from "./network.js";
 export { DEEP_PROVIDERS, connectedDeepProviders, runDeep, loadDotEnv, FileCache, MemoryCache } from "./providers/index.js";
@@ -22,7 +24,7 @@ export type { GscData } from "./providers/gsc.js";
 export type { CruxData } from "./providers/crux.js";
 export { loadConfig, init, renderWorkflow, CONFIG_FILE, WORKFLOW_FILE } from "./config.js";
 export type { ShipseoConfig, InitOptions, InitResult } from "./config.js";
-export { plainFixes, plainGuide, plainGuideIds, renderPlainFixes, supportMessage, fixGuidesAsset, PRIORITY, WHO_LABEL } from "./plain.js";
+export { plainFixes, plainGuide, plainGuideIds, renderPlainFixes, supportMessage, headlines, isLater, fixGuidesAsset, PRIORITY, WHO_LABEL } from "./plain.js";
 export type { PlainFix, PlainGuide, PlatformSteps, Who } from "./plain.js";
 export { PLATFORMS, detectPlatform, detectSeoPlugin, sitePlatform, platformLabel, isPlatform } from "./platform.js";
 export type { Platform } from "./platform.js";
@@ -62,3 +64,7 @@ export async function audit(opts: CrawlOptions): Promise<CrawlResult> {
 }
 
 const ORDER = { critical: 0, high: 1, medium: 2, low: 3 } as const;
+export { CAUSES, CAUSE_LABEL, CAUSE_SHORT, CAUSE_WHY, causeOf, causeCounts } from "./causes.js";
+export type { Cause } from "./causes.js";
+export { impactOf } from "./report.js";
+export type { Impact } from "./report.js";

@@ -59,10 +59,14 @@ export function isHome(url: string, origin: string): boolean {
   }
 }
 
+/** True when a robots value carries noindex or none (none means noindex, nofollow). */
+export function saysNoindex(v: string | null | undefined): boolean {
+  return /\b(noindex|none)\b/i.test(v ?? "");
+}
+
+/** Google follows the strictest signal: the robots meta tag, the googlebot meta tag or the X-Robots-Tag header. */
 export function hasNoindex(p: PageData): boolean {
-  const m = (p.robotsMeta ?? "").toLowerCase();
-  const x = (p.xRobotsTag ?? "").toLowerCase();
-  return /\bnoindex\b/.test(m) || /\bnoindex\b/.test(x) || /\bnone\b/.test(m);
+  return saysNoindex(p.robotsMeta) || saysNoindex(p.googlebotMeta) || saysNoindex(p.xRobotsTag);
 }
 
 /** /page/2/, /p/2, ?page=2, ?paged=2: deliberately kept out of sitemaps on most sites. */

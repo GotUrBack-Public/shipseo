@@ -45,30 +45,52 @@ export const httpChecks: Check[] = [
   {
     id: "http.not-200",
     run(ctx) {
-      const out = [];
-      const seen = new Set<string>();
+      // One finding per dead page. The same page at http:// and https:// (or with and without www) is one page
+      // to fix, so the copies are folded together and listed in data.variants, with the pages that link to it.
+      const key = (u: string) => u.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "").toLowerCase();
+      const preferred = new URL(ctx.origin).protocol;
+      const groups = new Map<string, typeof ctx.pages>();
       for (const p of ctx.pages) {
         if (p.status === 200) continue;
         if (p.redirectChain.length && p.status >= 300 && p.status < 400) continue;
-        const key = p.requestedUrl;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const where = p.inSitemap ? "in the sitemap" : "linked internally";
+        const k = key(p.requestedUrl);
+        const g = groups.get(k) ?? [];
+        if (!g.some((x) => x.requestedUrl === p.requestedUrl)) g.push(p);
+        groups.set(k, g);
+      }
+      const linkers = new Map<string, Set<string>>();
+      for (const p of htmlPages(ctx))
+        for (const l of p.internalLinks) {
+          const k = key(l);
+          if (!groups.has(k)) continue;
+          const set = linkers.get(k) ?? new Set<string>();
+          set.add(p.url);
+          linkers.set(k, set);
+        }
+      const out = [];
+      for (const [k, g] of groups) {
+        const main = g.find((p) => p.requestedUrl.startsWith(preferred)) ?? g[0];
+        const inSitemap = g.some((p) => p.inSitemap);
+        const variants = g.map((p) => p.requestedUrl);
+        const from = [...(linkers.get(k) ?? [])];
+        const where = inSitemap ? "in the sitemap" : "linked internally";
+        const also = variants.length > 1 ? ` (also answers at ${variants.filter((v) => v !== main.requestedUrl).join(", ")})` : "";
+        const linked = from.length ? `; ${from.length} crawled page${from.length > 1 ? "s link" : " links"} to it` : "";
         out.push(
           finding(
             "http.not-200",
-            p.inSitemap ? "critical" : "high",
-            p.requestedUrl,
-            `Returns ${p.status || "no response"}${p.error ? ` (${p.error})` : ""} and is ${where}`,
+            inSitemap ? "critical" : "high",
+            main.requestedUrl,
+            `Returns ${main.status || "no response"}${main.error ? ` (${main.error})` : ""} and is ${where}${also}${linked}`,
             {
-              kind: p.inSitemap ? "sitemap" : "links",
-              recipe: p.inSitemap
+              kind: inSitemap ? "sitemap" : "links",
+              recipe: inSitemap
                 ? "Either restore the page or remove it from the sitemap. If it moved, add a 301 to the new URL and update the sitemap."
-                : "Fix or remove the internal links pointing here. If the page moved, add a 301.",
+                : "Fix or remove the internal links pointing here (data.linkedFrom). If the page moved, add a 301.",
               safe: false,
             },
             "Re-crawl: URL returns 200, or is absent from the sitemap and no internal link points to it",
-            { status: p.status, inSitemap: p.inSitemap },
+            { status: main.status, inSitemap, variants, linkedFrom: from.slice(0, 30), linkedFromTotal: from.length },
           ),
         );
       }

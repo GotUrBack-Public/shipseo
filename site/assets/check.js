@@ -69,12 +69,24 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
 
+  // Why each finding matters, in reading order (src/causes.ts, shipped in fix-guides.json): what stops indexing first.
+  var CAUSE_ORDER = { blocks: 0, signals: 1, appearance: 2, polish: 3 };
+  var CAUSE_NAMES = { blocks: "Stops indexing", signals: "Mixed signals", appearance: "How you show up", polish: "Housekeeping" };
+  var causeOf = function (id) {
+    if (guides && guides.causes && guides.causes[id]) return guides.causes[id];
+    if (/^(canonical|hreflang|sitemap|http|links)\./.test(id)) return "signals";
+    if (/^robots\./.test(id)) return "blocks";
+    if (/^images\./.test(id)) return "polish";
+    return "appearance";
+  };
   var group = function (findings) {
     var byId = {};
     findings.forEach(function (f) { (byId[f.id] = byId[f.id] || []).push(f); });
     return Object.keys(byId)
       .map(function (id) { return byId[id]; })
-      .sort(function (a, b) { return ORDER[a[0].severity] - ORDER[b[0].severity] || b.length - a.length; });
+      .sort(function (a, b) {
+        return CAUSE_ORDER[causeOf(a[0].id)] - CAUSE_ORDER[causeOf(b[0].id)] || ORDER[a[0].severity] - ORDER[b[0].severity] || b.length - a.length;
+      });
   };
 
   // Plain-English, per-platform fix steps (src/plain.ts, built into fix-guides.json). Fetched once, in the background.
@@ -127,8 +139,14 @@
       "Could you take a look, or tell me if there is a setting I can change myself?", "",
       "Thank you",
     ].join("\n");
+    var who = (ps && ps.who) || (g && g.who) || "developer";
+    // Mirrors isLater() in src/plain.ts: optional items, and small things only a hosted builder can change, wait at the end.
+    var hosted = false;
+    ((guides && guides.platforms) || []).forEach(function (x) { if (x.id === p && x.hosted) hosted = true; });
+    var later = sev !== "critical" && sev !== "high" && (!!(g && g.later) || (hosted && sev === "low" && who !== "you"));
     return {
-      id: f.id, severity: sev, title: title, why: g ? g.why : "", who: (ps && ps.who) || (g && g.who) || "developer",
+      later: later,
+      id: f.id, severity: sev, title: title, why: g ? g.why : "", who: who,
       steps: steps, help: (ps && ps.help) || helpUrl(p, g ? g.search : f.id), pages: pages, evidence: f.evidence, recipe: f.fix.recipe, message: message,
     };
   };
@@ -173,6 +191,8 @@
       }
       sum.appendChild(el("span", "pill sev-" + x.severity, PRIORITY[x.severity]));
       sum.appendChild(el("span", "ftitle", x.title));
+      var cz = causeOf(x.id);
+      sum.appendChild(el("span", "cause cause-" + cz, (guides && guides.causeLabels && guides.causeLabels[cz]) || CAUSE_NAMES[cz]));
       sum.appendChild(el("span", "where", x.pages.length > 1 ? plural(x.pages.length, "page") : short(x.pages[0], origin)));
       d.appendChild(sum);
       var body = el("div", "fbody");
@@ -222,17 +242,22 @@
   var todoText = function (report, platform) {
     var host = new URL(report.origin).hostname;
     var fixes = group(report.findings).map(function (fs) { return plainFix(fs, platform, report); })
-      .sort(function (a, b) { return ORDER[a.severity] - ORDER[b.severity] || b.pages.length - a.pages.length; });
+      .sort(function (a, b) { return CAUSE_ORDER[causeOf(a.id)] - CAUSE_ORDER[causeOf(b.id)] || ORDER[a.severity] - ORDER[b.severity] || b.pages.length - a.pages.length; });
     var L = ["SEO to-do list for " + host, "Checked with ShipSEO " + report.shipseo + " on " + report.checkedAt.slice(0, 10)];
     if (platform && platform !== "other") L.push("Steps for " + platformName(platform));
     L.push("");
+    var hl = report.headlines || {};
+    if (hl.blocked) L.push("FIX THIS FIRST: " + hl.blocked, "");
+    if (hl.fewPages) L.push("ONLY PART OF THE SITE WAS CHECKED: " + hl.fewPages, "");
     if (!fixes.length) { L.push("Nothing to fix. Well done."); return L.join("\n"); }
+    var waiting = fixes.filter(function (f) { return f.later; });
+    fixes = fixes.filter(function (f) { return !f.later; });
     ["you", "developer", "platform"].forEach(function (who) {
       var g = fixes.filter(function (f) { return f.who === who; });
       if (!g.length) return;
       L.push(WHO[who].toUpperCase(), "");
       g.forEach(function (f) {
-        L.push("[ ] " + f.title + " (" + PRIORITY[f.severity] + (f.pages.length > 1 ? ", " + f.pages.length + " pages" : "") + ")");
+        L.push("[ ] " + f.title + " (" + PRIORITY[f.severity] + ", " + CAUSE_NAMES[causeOf(f.id)].toLowerCase() + (f.pages.length > 1 ? ", " + f.pages.length + " pages" : "") + ")");
         if (f.why) L.push("    Why: " + f.why);
         f.steps.forEach(function (s, i) { L.push("    " + (i + 1) + ". " + s); });
         L.push("    Where: " + f.pages.slice(0, 10).join(", ") + (f.pages.length > 10 ? " and " + (f.pages.length - 10) + " more" : ""));
@@ -241,6 +266,11 @@
         L.push("");
       });
     });
+    if (waiting.length) {
+      L.push("CAN WAIT", "Optional, or small things your website builder mostly looks after.", "");
+      waiting.forEach(function (f) { L.push("- " + f.title + (f.pages.length > 1 ? " (" + f.pages.length + " pages)" : "") + ". " + f.why); });
+      L.push("");
+    }
     L.push("When you have made the changes, check the site again at https://nate-dawg-519.github.io/shipseo/check/ to confirm each one.");
     return L.join("\n");
   };
@@ -265,12 +295,17 @@
   };
 
   var paintTodo = function (report) {
-    var groups = group(report.findings);
+    var all = group(report.findings);
+    var groups = all.filter(function (fs) { return !plainFix(fs, currentPlatform, report).later; });
+    var waiting = all.filter(function (fs) { return plainFix(fs, currentPlatform, report).later; });
     var list = $("todolist");
     list.textContent = "";
+    var hl = report.headlines || {};
+    if (hl.blocked) { var b = el("div", "note note-urgent"); b.appendChild(el("p", null, "")); b.firstChild.appendChild(el("b", null, "Fix this first. ")); b.firstChild.appendChild(document.createTextNode(hl.blocked)); list.appendChild(b); }
+    if (hl.fewPages) { var fp = el("div", "note"); fp.appendChild(el("p", null, "")); fp.firstChild.appendChild(el("b", null, "Only part of the site was checked. ")); fp.firstChild.appendChild(document.createTextNode(hl.fewPages)); list.appendChild(fp); }
     var total = groups.length;
     var tick = function () { updateProgress(report, total); };
-    if (!total) list.appendChild(el("p", null, "Nothing to fix. Well done."));
+    if (!total) list.appendChild(el("p", null, waiting.length ? "Good news: nothing needs fixing now. A few small things can wait until you have time." : "Nothing to fix. Well done."));
     ["you", "developer", "platform"].forEach(function (who) {
       var mine = groups.filter(function (fs) { return plainFix(fs, currentPlatform, report).who === who; });
       if (!mine.length) return;
@@ -281,6 +316,17 @@
       list.appendChild(box);
       renderGroups(box, mine, report, currentPlatform, tick);
     });
+    if (waiting.length) {
+      var wd = el("details", "later");
+      var ws = el("summary", null, "Can wait ");
+      ws.appendChild(el("span", "count", plural(waiting.length, "thing")));
+      wd.appendChild(ws);
+      wd.appendChild(el("p", "small", "Optional, or small things your website builder mostly looks after. Worth a look once everything above is done."));
+      var wbox = el("div", "findings");
+      wd.appendChild(wbox);
+      renderGroups(wbox, waiting, report, currentPlatform);
+      list.appendChild(wd);
+    }
     tick();
   };
 
@@ -342,6 +388,18 @@
       d.appendChild(el("span", null, t[1]));
       tiles.appendChild(d);
     });
+    // One line that says what kind of problems these are, in the order to read them.
+    var counts = { blocks: 0, signals: 0, appearance: 0, polish: 0 };
+    group(report.findings).forEach(function (fs) { counts[causeOf(fs[0].id)]++; });
+    var cl = $("rcauses");
+    if (cl) {
+      cl.textContent = "";
+      ["blocks", "signals", "appearance", "polish"].forEach(function (c) {
+        if (!counts[c]) return;
+        cl.appendChild(el("span", "cause cause-" + c, CAUSE_NAMES[c] + ": " + counts[c]));
+      });
+      cl.hidden = !report.findings.length;
+    }
     var partial = $("rpartial");
     var notes = [];
     if (s.partial) notes.push("Partial check: " + s.partial + ".");

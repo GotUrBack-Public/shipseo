@@ -1,0 +1,49 @@
+name: Free check for a small business
+description: Run a small business or a personal site? Ask for a free check and a hand with the fixes.
+title: "Free check: "
+labels: ["free check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We will run ShipSEO on your site and reply here with a short, plain-English list of what to fix first, with steps for your website builder.
+
+        **This page is public.** Only share what you are happy for anyone to see. Do not post passwords, phone numbers or email addresses here.
+  - type: input
+    id: url
+    attributes:
+      label: Your website address
+      placeholder: https://www.example.co.uk
+    validations:
+      required: true
+  - type: dropdown
+    id: builder
+    attributes:
+      label: What do you edit your site with?
+      options:
+        - Wix
+        - Squarespace
+        - WordPress
+        - Shopify
+        - Webflow
+        - GoDaddy Website Builder
+        - Something else
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: business
+    attributes:
+      label: What kind of business is it?
+      placeholder: Café, plumber, hair salon, online shop...
+  - type: textarea
+    id: worry
+    attributes:
+      label: Anything you are worried about?
+      placeholder: "We don't show up on Google for our town, the site feels slow on phones..."
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Before and after
+      options:
+        - label: You may publish a before and after of my site with its name. (Leave unticked and we will only ever say "a small business".)

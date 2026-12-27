@@ -1,5 +1,5 @@
 import type { Check, Finding, SiteContext } from "../types.js";
-import { htmlPages, pageFinding, slugOf, trimUrl } from "./helpers.js";
+import { htmlPages, isHome, pageFinding, slugOf, trimUrl } from "./helpers.js";
 
 export interface BrokenLink {
   url: string;
@@ -55,18 +55,30 @@ export const linkChecks: Check[] = [
     id: "links.broken-internal",
     run(ctx) {
       const idx = liveIndex(ctx);
-      const out: Finding[] = [];
-      for (const p of htmlPages(ctx)) {
-        const broken = p.internalLinks
+      // A dead link in a shared menu, header or footer appears on every page. Pages with exactly the same broken
+      // links are one fix in one template, so they become one finding (on the home page when it is one of them)
+      // that lists the other pages in data.pages.
+      const groups = new Map<string, { page: (typeof ctx.pages)[number]; broken: BrokenLink[]; pages: string[] }>();
+      const pages = [...htmlPages(ctx)].sort((a, b) => Number(isHome(b.url, ctx.origin)) - Number(isHome(a.url, ctx.origin)));
+      for (const p of pages) {
+        const broken = [...new Set(p.internalLinks)]
           .filter((l) => {
             const s = ctx.linkStatus[l];
             return s !== undefined && (s === 0 || s >= 400);
           })
           .map((l) => explainBroken(l, ctx.linkStatus[l], idx));
         if (!broken.length) continue;
+        const sig = broken.map((b) => b.url).sort().join(" ");
+        const g = groups.get(sig);
+        if (g) g.pages.push(p.url);
+        else groups.set(sig, { page: p, broken, pages: [p.url] });
+      }
+      const out: Finding[] = [];
+      for (const { page: p, broken, pages: on } of groups.values()) {
         const fixable = broken.filter((b) => b.suggest).length;
         const first = broken[0];
         const firstNote = first.suggest ? ` (${first.cause === "tracking-suffix" ? "tracking suffix" : "exists at"} ${first.suggest})` : "";
+        const shared = on.length > 1 ? `; the same broken links are on ${on.length} crawled pages, so they are probably in a shared menu, header or footer: fix them once there` : "";
         out.push(
           pageFinding(
             p,
@@ -74,15 +86,15 @@ export const linkChecks: Check[] = [
             "high",
             `${broken.length} internal link${broken.length > 1 ? "s" : ""} return 4xx/5xx, e.g. ${first.url} (${first.status})${firstNote}${
               fixable ? `; ${fixable} of ${broken.length} have an obvious replacement` : ""
-            }`,
+            }${shared}`,
             {
               kind: "links",
               recipe:
-                "Where `suggest` is set, repoint the link to that URL (tracking suffix or wrong path prefix). Otherwise update to the live URL or remove the link, keep the anchor text, and log the removal where the editor will see it so the cause is addressed.",
+                "Where `suggest` is set, repoint the link to that URL (tracking suffix or wrong path prefix). Otherwise update to the live URL or remove the link, keep the anchor text, and log the removal where the editor will see it so the cause is addressed. When `data.pages` lists more than one page, the links come from a shared template: fix the template.",
               safe: true,
             },
             "Re-crawl: every internal link on the page returns 200 (or a single 301 to a 200)",
-            { broken: broken.slice(0, 30), total: broken.length, fixable },
+            { broken: broken.slice(0, 30), total: broken.length, fixable, pages: on.slice(0, 30), pagesTotal: on.length },
           ),
         );
       }

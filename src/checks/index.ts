@@ -6,11 +6,13 @@ import { hreflangChecks } from "./hreflang.js";
 import { httpChecks } from "./http.js";
 import { indexingChecks } from "./indexing.js";
 import { linkChecks } from "./links.js";
+import { localChecks } from "./local.js";
 import { metaChecks } from "./meta.js";
 import { schemaChecks } from "./schema.js";
 
 export const allChecks: Check[] = [
   ...httpChecks,
+  ...localChecks,
   ...metaChecks,
   ...canonicalChecks,
   ...indexingChecks,

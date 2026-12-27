@@ -1,0 +1,47 @@
+{
+  "before": [
+    "robots.noindex-in-sitemap https://smith-plumbing.example/services/",
+    "http.not-200 https://smith-plumbing.example/old-prices/",
+    "links.broken-internal https://smith-plumbing.example/about/",
+    "robots.noindex-conflict https://smith-plumbing.example/robots.txt",
+    "robots.noindex-conflict https://smith-plumbing.example/services/",
+    "meta.description.missing https://smith-plumbing.example/contact/",
+    "ai.llms-txt-missing https://smith-plumbing.example/llms.txt",
+    "gsc.low-ctr https://smith-plumbing.example/",
+    "images.dimensions-missing https://smith-plumbing.example/",
+    "schema.home-missing-org https://smith-plumbing.example/",
+    "schema.page-missing https://smith-plumbing.example/about/",
+    "schema.page-missing https://smith-plumbing.example/contact/",
+    "sitemap.lastmod-format https://smith-plumbing.example/sitemap.xml"
+  ],
+  "after": [
+    "ai.llms-txt-missing https://smith-plumbing.example/llms.txt",
+    "gsc.low-ctr https://smith-plumbing.example/",
+    "schema.home-missing-org https://smith-plumbing.example/",
+    "schema.page-missing https://smith-plumbing.example/about/",
+    "schema.page-missing https://smith-plumbing.example/contact/",
+    "schema.page-missing https://smith-plumbing.example/services/"
+  ],
+  "fixed": [
+    "robots.noindex-in-sitemap https://smith-plumbing.example/services/",
+    "links.broken-internal https://smith-plumbing.example/about/",
+    "robots.noindex-conflict https://smith-plumbing.example/robots.txt",
+    "robots.noindex-conflict https://smith-plumbing.example/services/",
+    "meta.description.missing https://smith-plumbing.example/contact/",
+    "images.dimensions-missing https://smith-plumbing.example/",
+    "sitemap.lastmod-format https://smith-plumbing.example/sitemap.xml"
+  ],
+  "stillOpen": [
+    "ai.llms-txt-missing https://smith-plumbing.example/llms.txt",
+    "gsc.low-ctr https://smith-plumbing.example/",
+    "schema.home-missing-org https://smith-plumbing.example/",
+    "schema.page-missing https://smith-plumbing.example/about/",
+    "schema.page-missing https://smith-plumbing.example/contact/"
+  ],
+  "new": [
+    "schema.page-missing https://smith-plumbing.example/services/"
+  ],
+  "notRechecked": [
+    "http.not-200 https://smith-plumbing.example/old-prices/"
+  ]
+}

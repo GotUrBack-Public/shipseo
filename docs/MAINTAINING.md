@@ -9,6 +9,10 @@ How ShipSEO is kept healthy with about half an hour a week. Most of it is automa
 3. **Discussions.** Answer, or turn a real bug into an issue.
 4. **Security.** Check Security for private reports, Dependabot alerts and Scorecard results. Private reports get an answer within 7 days ([SECURITY.md](../SECURITY.md)).
 
+## Security audit exceptions
+
+CI and the publish workflow run `node scripts/audit.mjs`: `npm audit` at moderate and above, except for advisories listed in `.github/audit-allowlist.json`. Each entry names the package and the advisory, and the file says why it is there and when it must come out. Add one only with the owner's agreement, and only when no compatible fix exists and ShipSEO has its own guard. In the weekly check, see whether the reason still holds: today, whether cheerio works with domutils 4.1 or later. When it does, upgrade, empty the list and make sure the audit passes.
+
 ## Releases
 
 A fix gets a patch release as soon as it is merged; new checks and features go out roughly monthly as a minor. The steps are in [RELEASE.md](RELEASE.md): `npm run set-version -- X.Y.Z`, merge, push the tag. The workflow publishes to npm, makes the GitHub release and moves the `v1` tag. Then redeploy the web checker.

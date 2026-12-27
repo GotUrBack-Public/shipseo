@@ -70,6 +70,8 @@ export interface PageData {
   wordCount: number;
   /** Number of h2 and h3 elements: how far the text is broken into sections an answer engine can quote */
   subheadings?: number;
+  /** Set when the HTML passed a nesting or element-count limit and was cut before parsing (a guard against pathological pages). */
+  parseLimited?: string;
   /** <meta name="generator"> as written */
   generator: string | null;
   /** Framework or platform guess from the generator tag or HTML markers */
@@ -79,6 +81,10 @@ export interface PageData {
   /** WordPress SEO plugin in use (Yoast SEO, Rank Math, All in One SEO, SEOPress) */
   seoPlugin?: string | null;
   htmlBytes: number;
+  /** Selling signals in the server HTML: a price in the text, and a buy, book or quote button or link */
+  commerce?: { price: boolean; buy: boolean };
+  /** What a local customer looks for: phone numbers and UK postcodes in the text, opening hours, a tel: link, a Google Maps link or embed */
+  local?: { phones: string[]; postcodes: string[]; hours: boolean; tel: boolean; mapsLink: boolean; lorem: boolean; siteName: string | null; telPlaceholder?: boolean };
   inSitemap: boolean;
   error?: string;
 }
@@ -247,6 +253,8 @@ export interface CrawlOptions {
 export interface Check {
   id: string;
   run: (ctx: SiteContext) => Finding[];
+  /** False when the site has nothing this check looks at (no products, no articles): the report then says "nothing to check", not "passed". */
+  applies?: (ctx: SiteContext) => boolean;
 }
 
 export type Profile = "default" | "news";

@@ -85,6 +85,22 @@ function retryAfterMs(res: Response): number {
 
 type FetchImpl = typeof fetch;
 
+/** Contact, visit and opening-times pages: crawled early so local business checks see them. */
+const CONTACT_PATH = /\/(?:pages\/)?(?:contact(?:-us)?|get-in-touch|find-us|visit(?:-us)?|locations?|opening-(?:times|hours))\/?$/i;
+
+/**
+ * One line saying why a request failed. Codes are not always strings: some sockets fail with the number 0.
+ * Take the first non-empty text, so one odd link is reported as dead instead of crashing the whole run.
+ */
+export function fetchErrorText(e: unknown, timeoutMs: number): string {
+  const err = (e ?? {}) as { name?: unknown; message?: unknown; cause?: { code?: unknown; message?: unknown; errors?: { code?: unknown }[] } };
+  if (err.name === "AbortError") return `timeout after ${timeoutMs}ms`;
+  const text = (v: unknown) => (typeof v === "string" && v.trim() ? v : typeof v === "number" && v !== 0 ? String(v) : undefined);
+  const cause = err.cause && typeof err.cause === "object" ? err.cause : undefined;
+  const inner = Array.isArray(cause?.errors) ? cause.errors.map((x) => text(x?.code)).find(Boolean) : undefined;
+  return text(cause?.code) ?? inner ?? text(cause?.message) ?? text(err.message) ?? "fetch failed";
+}
+
 async function fetchFollowing(f: FetchImpl, url: string, ua: string, timeoutMs: number, wantBody = true): Promise<FetchResult> {
   const chain: string[] = [];
   let current = url;
@@ -158,11 +174,7 @@ async function fetchFollowing(f: FetchImpl, url: string, ua: string, timeoutMs: 
         hop--;
         continue;
       }
-      const cause = err.cause as (Error & { code?: string; errors?: { code?: string }[] }) | undefined;
-      const msg =
-        err.name === "AbortError"
-          ? `timeout after ${timeoutMs}ms`
-          : (cause?.code ?? cause?.errors?.find((x) => x.code)?.code ?? cause?.message ?? err.message);
+      const msg = fetchErrorText(err, timeoutMs);
       return { finalUrl: current, status: 0, chain, headers: null, body: "", ms: Date.now() - started, error: msg };
     }
   }
@@ -467,7 +479,8 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
     for (const u of opts.urls) enqueue(toIdentity(u));
   } else {
     enqueue(start.toString());
-    const sample = sampleEvenly(sitemap.urls, max);
+    // Leave two places for the contact or visit page found from the home page; links fill them otherwise.
+    const sample = sampleEvenly(sitemap.urls, max > 8 ? max - 3 : max);
     sitemapSampled = sample.length;
     for (const u of sample) if (sameSite(u, origin)) enqueue(u);
   }
@@ -546,6 +559,18 @@ export async function crawl(opts: CrawlOptions): Promise<SiteContext> {
         pages.push(page);
         log(`${page.status} ${page.url} (${page.fetchMs}ms)`);
         if (discoveryMode) {
+          // The contact or visit page holds what a local customer needs (phone, hours, map), and checks that say
+          // "no page shows X" are only fair if it was read. Put up to two of them first, even when the sitemap
+          // sample has already filled the page budget.
+          let priority = 0;
+          for (const l of page.internalLinks) {
+            if (priority >= 2 || !CONTACT_PATH.test(new URL(l).pathname) || queued.has(l.replace(/\/$/, "")) || seenPages.has(l.replace(/\/$/, ""))) continue;
+            if (enqueue(l)) {
+              queue.unshift(queue.pop()!);
+              if (pages.length + queue.length > max) queue.pop();
+              priority++;
+            }
+          }
           for (const l of page.internalLinks) {
             if (!looksLikeAsset(l) && pages.length + queue.length < max) enqueue(l);
           }

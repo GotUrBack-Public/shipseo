@@ -6,7 +6,7 @@
 <title>ShipSEO: SEO fixes as pull requests</title>
 <meta name="description" content="ShipSEO crawls your site, fixes technical SEO in your repository, rebuilds it, re-crawls to prove every fix, and opens one pull request. Free and open source.">
 <meta property="og:title" content="ShipSEO produces a pull request.">
-<meta property="og:description" content="Crawl, fix in the repo, verify, ship. 50 tested checks. Node only, no API keys.">
+<meta property="og:description" content="Crawl, fix in the repo, verify, ship. 64 tested checks. Node only, no API keys.">
 <link rel="canonical" href="https://nate-dawg-519.github.io/shipseo/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#18202b">
@@ -34,7 +34,7 @@
       "description": "Free, open source technical SEO and GEO tool. Crawls a site, fixes problems in its repository, re-crawls to prove each fix, and opens one pull request. Checks AI crawler access, llms.txt and structured data for AI search.",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows (Node.js 22 or later)",
-      "softwareVersion": "1.0.1",
+      "softwareVersion": "1.2.1",
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "url": "https://nate-dawg-519.github.io/shipseo/",
       "downloadUrl": "https://www.npmjs.com/package/shipseo",
@@ -100,7 +100,7 @@
           "name": "Do I need API keys or a paid SEO tool?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The 52 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, shipseo connect shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run."
+            "text": "No. The 64 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, shipseo connect shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run."
           }
         },
         {
@@ -393,6 +393,11 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
 .skip { position: absolute; left: -9999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 6px; z-index: 20; }
 .skip:focus { left: 8px; }
+  .asked { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; }
+  .asked li { padding: .8rem 1rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+  .asked b { display: block; margin-bottom: .2rem; }
+  #asked .go { display: inline-block; font-weight: 650; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); text-decoration: none; }
+  #free-check .go { display: inline-block; font-weight: 650; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); text-decoration: none; margin-right: 12px; }
 </style>
 </head>
 <body>
@@ -470,6 +475,17 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
         <a class="go ghost" href="#install">Install for Claude Code, Cursor or Codex</a>
       </article>
     </div>
+  </div>
+</section>
+
+<section class="sec" id="free-check" aria-labelledby="free-h">
+  <div class="wrap">
+    <div>
+      <h2 id="free-h">Run a small business? Get a free check</h2>
+      <p class="intro">Café, salon, tradesperson, shop or sole trader: tell us your website and we will check it and reply with a short list of what to fix first, in plain English, with steps for your website builder. Free, no strings.</p>
+    </div>
+    <p><a class="go" href="https://github.com/nate-dawg-519/shipseo/issues/new?template=free_check.yml" rel="noopener">Ask for a free check</a> <span class="small">Opens a short form on GitHub (a free account is needed). Or check it yourself now with the <a href="check/">web checker</a>.</span></p>
+    <p class="proofnote">Tested first on twelve real UK small business websites, two each on Wix, Squarespace, WordPress, Shopify, Webflow and GoDaddy. It picked the right builder on all twelve and found a salon whose site blocks Google completely. The to-do list opens with <b>Fix this first</b> when something that serious turns up, and keeps optional items under <b>Can wait</b>. <a href="https://github.com/nate-dawg-519/shipseo/blob/main/docs/proof/small-business/README.md">How it was tested</a>.</p>
   </div>
 </section>
 
@@ -607,10 +623,29 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
   </div>
 </section>
 
+<section class="sec" id="asked" aria-labelledby="asked-h">
+  <div class="wrap split">
+    <div>
+      <h2 id="asked-h">You asked, we built</h2>
+      <p class="intro">ShipSEO launched on 19 December. Within a day, people on Reddit had found real gaps, and every one of them is now fixed, tested and listed with its proof.</p>
+      <p><a class="go" href="requests/">See every request and what changed &rarr;</a></p>
+    </div>
+    <div>
+      <ul class="asked">
+        <li><b>"It's only for developers."</b> Plain-English steps for Wix, Squarespace, WordPress, Shopify, Webflow and GoDaddy, and a tick-off to-do list.</li>
+        <li><b>"Severity should depend on the site."</b> A missing canonical is now low unless there are duplicate URLs to worry about.</li>
+        <li><b>"Show what blocks indexing first."</b> Every report now opens with findings grouped by cause.</li>
+        <li><b>"Meta tag and header can disagree."</b> A new check catches it, and robots.txt Noindex lines too.</li>
+        <li><b>"Rank by what matters commercially."</b> With a Search Console export, problems are ranked by the traffic they touch.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="sec" id="checks" aria-labelledby="checks-h">
   <div class="wrap split">
     <div>
-      <h2 id="checks-h">52 checks, each one tested</h2>
+      <h2 id="checks-h">64 checks, each one tested</h2>
       <p class="intro">Every check has a test site that makes it fire and a clean one that keeps it quiet. Each finding says what was seen, how to fix it, and how the re-crawl will confirm it.</p>
     </div>
     <div>
@@ -621,9 +656,10 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
         <div><dt>Canonicals <small>3</small></dt><dd>Missing or relative canonicals, and the ones that matter: loops, broken targets, and sitemap pages that point elsewhere.</dd></div>
         <div><dt>Redirects <small>4</small></dt><dd>Dead pages, redirect chains, mixed http and https, and www or http addresses that take more than one hop to reach you.</dd></div>
         <div><dt>AI search <small>8</small></dt><dd>AI search agents and training crawlers blocked in robots.txt, pages open to Google but closed to AI agents, crawlers blocked by your CDN while robots.txt says yes, nosnippet tags that keep pages out of AI Overviews, long pages with no sections to quote, and a missing or empty llms.txt.</dd></div>
-        <div><dt>Structured data <small>5</small></dt><dd>JSON-LD that doesn't parse or has no context. No Organization or WebSite markup on the home page, or no sameAs linking it to your other profiles. Articles without a headline, dates or author.</dd></div>
+        <div><dt>Structured data <small>10</small></dt><dd>JSON-LD that doesn't parse or has no context. No Organization or WebSite markup on the home page, or no sameAs linking it to your other profiles. Articles without a headline, dates or author. Product, local business and service markup missing what search needs (price, stock, address), pages that show a price and a buy or book button with no product markup, and pages with no structured data at all.</dd></div>
         <div><dt>Sharing <small>2</small></dt><dd>Missing Open Graph tags, and share images that return 404 so links show up blank.</dd></div>
         <div><dt>Page basics <small>7</small></dt><dd>Missing or doubled h1, language, mobile viewport, pages that render their content in the browser only, images without alt text or without width and height.</dd></div>
+        <div><dt>Local business <small>6</small></dt><dd>A site Google is told not to show at all. Phone numbers people cannot tap to call, missing opening hours or map link, an address that differs between your pages and your business details, a free builder address instead of your own domain, and leftover starter pages such as "Hello world!" or about-5.</dd></div>
         <div><dt>International <small>4</small></dt><dd>hreflang codes that are not real codes (en-UK), sets that leave out the page itself, links that do not point back, and alternates that 404. Only on sites that use hreflang.</dd></div>
       </dl>
       <figure class="finding">
@@ -705,7 +741,7 @@ cp -r skills/* ~/.claude/skills/</pre><button class="copy" data-copy="i4">Copy</
       <details><summary>Will it rewrite my content?</summary><p>No. It changes titles, descriptions, canonicals, robots rules, sitemaps, redirects, structured data, alt text, share tags and llms.txt. Your articles and page copy stay as they are unless you ask.</p></details>
       <details><summary>What stops it making things worse?</summary><p>Each finding is marked safe or not. Safe means adding something missing or repointing something broken. By default only safe fixes are made; anything that changes an existing value goes in the pull request as a recommendation for you to decide. And nothing is opened until a fresh crawl of your build shows the problem gone and nothing new broken.</p></details>
       <details><summary>Which frameworks does it understand?</summary><p>Next.js, Astro, SvelteKit, Hugo, Jekyll, Eleventy, plain HTML and custom build scripts. WordPress sites get a report with the exact fixes, since the settings live in the database rather than a repository.</p></details>
-      <details><summary>Do I need API keys or a paid SEO tool?</summary><p>No. The 52 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, <code>shipseo connect</code> shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run.</p></details>
+      <details><summary>Do I need API keys or a paid SEO tool?</summary><p>No. The 64 checks only talk to your own site. No Search Console, no Ahrefs, no headless browser, so it runs anywhere Node does, including a Raspberry Pi. If you want Core Web Vitals, rankings or AI citations as well, <code>shipseo connect</code> shows which providers it can use with a key you hold, what each costs, and lets you cap the spend per run.</p></details>
       <details><summary>Where does my data go?</summary><p>Nowhere. Every request the crawler makes goes through an allowlist of your site, your local build and any provider you connected; anything else is refused before it is sent, and the report lists the hosts contacted. No telemetry, no account. Keys are scrubbed from every report and log. When you run the skills inside an AI coding agent, that agent sends the results to its model provider as part of your session, as it does with everything else in the session; the CLI on its own sends nothing.</p></details>
       <details><summary>What if my site is too big to crawl in one go?</summary><p>It tells you. If the crawl stops at its page limit, the report says how many pages were left, so a partial crawl is never presented as the whole site. Raise the limit with <code>--max</code>.</p></details>
       <details><summary>Can I run the crawler in CI?</summary><p>Yes, that is Watch mode. The GitHub Action checks the URL on every pull request, comments the diff since the baseline in <code>shipseo/before.json</code>, and fails the job on new findings at or above the severity you set. <code>shipseo init https://your-site.com</code> writes the workflow and a <code>.shipseo.json</code> of defaults into the repo. Elsewhere, <code>shipseo check --json</code> and <code>shipseo diff</code> do the same job by hand.</p></details>
@@ -729,8 +765,8 @@ cp -r skills/* ~/.claude/skills/</pre><button class="copy" data-copy="i4">Copy</
 
 <footer>
   <div class="wrap">
-    <span>ShipSEO, Apache 2.0 licence, v1.0.1. Made in Leeds.</span>
-    <span class="right"><a href="guide/">Guide</a><a href="https://github.com/nate-dawg-519/shipseo">Source</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/CONTRIBUTING.md">Contributing</a><a href="security/">Security</a><a href="https://ko-fi.com/shipseo" rel="noopener">Buy me a coffee</a></span>
+    <span>ShipSEO, Apache 2.0 licence, v1.2.1. Made in Leeds.</span>
+    <span class="right"><a href="guide/">Guide</a><a href="https://github.com/nate-dawg-519/shipseo">Source</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/nate-dawg-519/shipseo/blob/main/CONTRIBUTING.md">Contributing</a><a href="security/">Security</a><a href="requests/">Requests</a><a href="https://ko-fi.com/shipseo" rel="noopener">Buy me a coffee</a></span>
   </div>
 </footer>
 

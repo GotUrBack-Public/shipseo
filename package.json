@@ -1,6 +1,6 @@
 {
   "name": "shipseo",
-  "version": "1.0.1",
+  "version": "1.2.1",
   "description": "Every SEO tool produces a report. ShipSEO produces a pull request. Crawl, check, fix, verify, ship.",
   "type": "module",
   "bin": {
@@ -59,7 +59,10 @@
   "homepage": "https://nate-dawg-519.github.io/shipseo/",
   "author": "Nath (nate-dawg-519)",
   "overrides": {
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
+    "parse5-parser-stream": "^8.1.1"
   },
   "bugs": {
     "url": "https://github.com/nate-dawg-519/shipseo/issues"

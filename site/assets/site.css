@@ -102,6 +102,9 @@ code, pre, kbd, .mono { font-family: "Martian Mono", ui-monospace, monospace; fo
 
 .note { border: 1px solid var(--rule); border-left: 3px solid var(--link); background: var(--sheet); border-radius: 8px; padding: 14px 18px; margin: 20px 0; font-size: 16px; }
 .note p { margin: 0; }
+.note-urgent { border-left-color: #b42318; }
+details.later { margin-top: 24px; }
+details.later > summary { cursor: pointer; font-weight: 600; }
 .note p + p { margin-top: 8px; }
 .note.good { border-left-color: var(--add-ink); }
 .note.warn { border-left-color: var(--warn-ink); }
@@ -219,3 +222,18 @@ footer .right { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
 .platformbar select { font: 500 16px "Schibsted Grotesk", sans-serif; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); }
 .passed code { display: inline-block; margin: 0 4px 6px 0; }
 @media (max-width: 640px) { .tiles { grid-template-columns: 1fr 1fr; } .tile:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* Why a finding matters, in reading order (src/causes.ts) */
+.causes { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; }
+.cause { display: inline-block; font-size: .75rem; font-weight: 600; line-height: 1.2; padding: .2rem .5rem; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.finding summary .cause { margin-left: .4rem; }
+.cause-blocks { color: #a3261b; background: #fdecea; }
+.cause-signals { color: #8a4b00; background: #fff4e0; }
+.cause-appearance { color: #1d4f91; background: #e8f0fb; }
+.cause-polish { color: #4a5560; background: #f0f2f4; }
+@media (prefers-color-scheme: dark) {
+  .cause-blocks { color: #ffb4ab; background: #3a1512; }
+  .cause-signals { color: #ffcf8a; background: #33240d; }
+  .cause-appearance { color: #a9c8f5; background: #142338; }
+  .cause-polish { color: #c4ccd4; background: #23282d; }
+}

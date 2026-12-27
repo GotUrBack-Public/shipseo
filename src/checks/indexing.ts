@@ -1,6 +1,6 @@
 import { decidingRule } from "../robots.js";
-import type { Check } from "../types.js";
-import { finding, hasNoindex, htmlPages, isPagination, pageFinding, trimUrl } from "./helpers.js";
+import type { Check, Finding } from "../types.js";
+import { finding, hasNoindex, htmlPages, isPagination, pageFinding, saysNoindex, trimUrl } from "./helpers.js";
 
 export const indexingChecks: Check[] = [
   {
@@ -13,7 +13,7 @@ export const indexingChecks: Check[] = [
             p,
             "robots.noindex-in-sitemap",
             "critical",
-            `Listed in the sitemap but carries noindex (${p.robotsMeta ?? p.xRobotsTag})`,
+            `Listed in the sitemap but carries noindex (${[p.robotsMeta, p.googlebotMeta, p.xRobotsTag].find(saysNoindex)})`,
             {
               kind: "robots",
               recipe: "If the page should rank, remove the noindex. If it should not, remove it from the sitemap. Never both.",
@@ -23,6 +23,70 @@ export const indexingChecks: Check[] = [
             { robotsMeta: p.robotsMeta, xRobotsTag: p.xRobotsTag },
           ),
         );
+    },
+  },
+  {
+    // Suggested on r/TechSEO: the meta tag and the header can disagree, and Google follows the stricter one.
+    id: "robots.noindex-conflict",
+    run(ctx) {
+      const out: Finding[] = [];
+      for (const p of htmlPages(ctx)) {
+        const sources = [
+          { name: "robots meta tag", value: p.robotsMeta },
+          { name: "googlebot meta tag", value: p.googlebotMeta ?? null },
+          { name: "X-Robots-Tag header", value: p.xRobotsTag },
+        ].filter((s): s is { name: string; value: string } => !!s.value && !!s.value.trim());
+        const blocking = sources.filter((s) => saysNoindex(s.value));
+        // A source that names index or all outright is asking for the page to be indexed.
+        const allowing = sources.filter((s) => !saysNoindex(s.value) && /\b(index|all)\b/i.test(s.value));
+        if (!blocking.length || !allowing.length) continue;
+        const show = (s: { name: string; value: string }) => `${s.name} says "${s.value}"`;
+        out.push(
+          pageFinding(
+            p,
+            "robots.noindex-conflict",
+            p.inSitemap ? "high" : "medium",
+            `Signals disagree: ${[...allowing, ...blocking].map(show).join(", ")}. The ${blocking.map((s) => s.name).join(" and ")} win${blocking.length > 1 ? "" : "s"}, because Google follows the stricter signal, so this page is not indexed${p.inSitemap ? ", although the sitemap lists it" : ""}. If the noindex is deliberate, make the others say so too`,
+            {
+              kind: "robots",
+              recipe: `Decide whether the page should rank, then make every signal say the same. To index it, remove noindex from the ${blocking.map((s) => s.name).join(" and ")}. To keep it out, change the ${allowing.map((s) => s.name).join(" and ")} to noindex${p.inSitemap ? " and drop it from the sitemap" : ""}.`,
+              safe: false,
+            },
+            "Re-crawl: the robots meta tags and the X-Robots-Tag header agree",
+            {
+              robotsMeta: p.robotsMeta,
+              googlebotMeta: p.googlebotMeta ?? null,
+              xRobotsTag: p.xRobotsTag,
+              blocking: blocking.map((s) => s.name),
+              allowing: allowing.map((s) => s.name),
+              // What Google does with the page: the stricter signal wins.
+              winner: { signals: blocking.map((s) => s.name), effect: "noindex" },
+            },
+          ),
+        );
+      }
+      // robots.txt cannot noindex: Google stopped reading Noindex lines there in September 2019.
+      if (ctx.robots.found) {
+        const lines = ctx.robots.raw.split(/\r?\n/).map((l) => l.replace(/#.*$/, "").trim()).filter((l) => /^noindex\s*:/i.test(l));
+        if (lines.length) {
+          out.push(
+            finding(
+              "robots.noindex-conflict",
+              "high",
+              `${ctx.origin}/robots.txt`,
+              `robots.txt has ${lines.length} Noindex line${lines.length === 1 ? "" : "s"} (${lines.slice(0, 3).join("; ")}). Google has ignored these since September 2019, so those pages can still be indexed`,
+              {
+                kind: "robots",
+                recipe: "Move each Noindex rule to a robots meta tag or an X-Robots-Tag header on the pages themselves, then delete the Noindex lines from robots.txt.",
+                safe: false,
+              },
+              "Re-crawl: robots.txt has no Noindex lines and the pages carry noindex themselves",
+              { lines },
+            ),
+          );
+        }
+      }
+      return out;
     },
   },
   {

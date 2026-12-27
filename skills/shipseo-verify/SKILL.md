@@ -4,7 +4,7 @@ description: "Prove ShipSEO fixes worked: build the site, serve it locally, re-c
 license: Apache-2.0
 metadata:
   author: nate-dawg-519
-  version: "1.0.1"
+  version: "1.2.1"
 ---
 
 # ShipSEO verify
@@ -75,6 +75,8 @@ Verify in production after deploy: <ids that only a live crawl can confirm>
 ```
 
 The PR body is the diff table. The message to the user is the summary above. Do not paste the table twice.
+
+Local proof is not shipped proof: caches, CDNs and build steps can drop a change that worked on the local build. Fill the PR template's **Live check after deploy** table for every fixed check (URL tested, what the crawler saw before, the exact change, what it should see after, and one `curl` or `shipseo recheck` command against the public URL), so anyone can confirm the fix on the live site without a full crawl. When the user deploys and asks, run `npx -y shipseo recheck https://<site> --from shipseo/before.json --out shipseo-live` and report anything that is fixed locally but still open live as a deploy problem.
 
 ## Clean up
 

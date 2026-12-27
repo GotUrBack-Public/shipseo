@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { isIP } from "node:net";
 import { pathToFileURL } from "node:url";
-import { allChecks, audit, NetworkPolicy, OriginUnreachableError, RobotsOptOutError, sitePlatform, VERSION } from "../src/index.js";
+import { allChecks, audit, headlines, NetworkPolicy, OriginUnreachableError, RobotsOptOutError, sitePlatform, VERSION } from "../src/index.js";
 import type { CrawlResult, Finding, Platform } from "../src/index.js";
 import { Limiter, ReportCache, type LimitConfig } from "./limits.js";
 
@@ -106,6 +106,8 @@ export interface WebReport {
     requestsByHost: Record<string, number>;
   };
   limits: { maxPages: number; timeLimitS: number };
+  /** What to read first: the whole site hidden from Google, or a crawl that saw only a page or two. Absent from older servers. */
+  headlines?: { blocked: string | null; fewPages: string | null };
 }
 
 export class InputError extends Error {}
@@ -205,6 +207,7 @@ export function toWebReport(result: CrawlResult, url: string, cfg: Pick<CheckerC
       requestsByHost: c.requestsByHost,
     },
     limits: { maxPages: cfg.maxPages, timeLimitS: Math.round(cfg.timeLimitMs / 1000) },
+    headlines: headlines(result),
   };
 }
 

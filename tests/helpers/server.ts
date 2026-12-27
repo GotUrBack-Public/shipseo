@@ -60,6 +60,8 @@ export function page(opts: {
   hreflang?: { lang: string; href: string }[];
   /** h2 headings, placed after the body text */
   h2?: string[];
+  /** Raw HTML appended to the body (prices, buttons) */
+  html?: string[];
 }): string {
   const head: string[] = [];
   if (opts.title !== null) head.push(`<title>${opts.title ?? "A sensible page title for testing | Brand"}</title>`);
@@ -81,6 +83,7 @@ export function page(opts: {
   for (const h of opts.h2 ?? []) body.push(`<h2>${h}</h2><p>A short section under this heading.</p>`);
   for (const l of opts.links ?? []) body.push(`<a href="${l}">link</a>`);
   for (const img of opts.images ?? []) body.push(img);
+  for (const h of opts.html ?? []) body.push(h);
   for (const h of opts.hreflang ?? []) head.push(`<link rel="alternate" hreflang="${h.lang}" href="${h.href}">`);
   const langAttr = opts.lang === null ? "" : ` lang="${opts.lang ?? "en-GB"}"`;
   return `<!doctype html><html${langAttr}><head><meta charset="utf-8">${head.join("")}</head><body>${body.join("")}</body></html>`;

@@ -154,8 +154,12 @@ describe("plain-English fixes", () => {
     const r = await check({ canonical: false, extraHtml: '<script src="https://cdn.shopify.com/s/x.js"></script>' });
     const md = renderPlainFixes(r);
     expect(md).toContain("built with **Shopify**");
-    expect(md).toContain("### [ ] Pages do not say which address is the real one");
-    expect(renderPlainFixes(r, { platform: "wordpress" })).toContain("Yoast SEO or Rank Math");
+    // Low, and only Shopify's theme can change it: it waits under "Can wait" rather than leading the list.
+    expect(md).toContain("## Can wait");
+    expect(md.slice(md.indexOf("## Can wait"))).toContain("- Pages do not say which address is the real one");
+    const wp = renderPlainFixes(r, { platform: "wordpress" });
+    expect(wp).toContain("### [ ] Pages do not say which address is the real one");
+    expect(wp).toContain("Yoast SEO or Rank Math");
   });
 
   it("site/assets/fix-guides.json is up to date (run npm run build:guides)", () => {

@@ -5,6 +5,9 @@ import type { CrawlResult, Finding, PageData, Severity, SiteContext } from "./ty
 import { renderTrend, type Trend } from "./history.js";
 import { fmt, rating, THRESHOLDS, type CruxData, type MetricName } from "./providers/crux.js";
 import type { GscData } from "./providers/gsc.js";
+import { CAUSE_LABEL, CAUSE_RANK, CAUSE_WHY, CAUSES, causeOf, type Cause } from "./causes.js";
+import { platformLabel, sitePlatform } from "./platform.js";
+import { headlines } from "./plain.js";
 
 const SEV: Severity[] = ["critical", "high", "medium", "low"];
 const SEV_RANK: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3 };
@@ -28,6 +31,7 @@ const LABELS: Record<string, string> = {
   "canonical.relative": "Canonicals are absolute",
   "canonical.mismatch": "No canonical loops or conflicts",
   "robots.noindex-in-sitemap": "No noindex pages in the sitemap",
+  "robots.noindex-conflict": "Robots meta tags and headers agree; no Noindex in robots.txt",
   "robots.blocked-in-sitemap": "No robots-blocked pages in the sitemap",
   "robots.no-sitemap-directive": "robots.txt declares the sitemap",
   "robots.sitemap-404": "Declared sitemaps exist",
@@ -63,6 +67,11 @@ const LABELS: Record<string, string> = {
   "schema.article-incomplete": "Articles carry headline, dates and author",
   "ai.llms-txt-missing": "llms.txt present",
   "ai.llms-txt-thin": "llms.txt has an H1 and links",
+  "schema.product-incomplete": "Products carry name, image and an Offer with price, currency and stock",
+  "schema.localbusiness-incomplete": "Local businesses carry name, address, phone and opening hours",
+  "schema.service-incomplete": "Services say what, by whom and where",
+  "schema.offer-unmarked": "Pages with a price and a buy or book action have Product, Offer or Service markup",
+  "schema.page-missing": "Every indexable page has structured data",
 };
 
 export function summarise(findings: Finding[], ctx: SiteContext, durationMs: number): CrawlResult["summary"] {
@@ -251,6 +260,53 @@ export function renderGsc(g: GscData, origin: string): string {
   return L.join("\n");
 }
 
+export interface Impact {
+  clicks: number;
+  impressions: number;
+  /** True when the finding is about the whole site (robots.txt, sitemap, origin), so the site's totals apply */
+  wholeSite: boolean;
+  /**
+   * Affected pages that earn no clicks in Search Console. Asked for on r/webdev: low visibility can be the result of
+   * the very problem being reported, so these are potential to unlock, not pages that do not matter.
+   */
+  untapped: number;
+}
+
+/**
+ * Search Console clicks and impressions on the pages a group of findings touches. Asked for on r/webdev:
+ * a fix that matters commercially beats one that only clears a warning. Null without Search Console data.
+ */
+export function impactOf(fs: Finding[], ctx: SiteContext, gsc: GscData | null | undefined): Impact | null {
+  const stats = gsc?.pageStats;
+  if (!gsc || !stats) return null;
+  const urls = new Set(fs.map((f) => f.url.replace(/\/$/, "")));
+  let clicks = 0;
+  let impressions = 0;
+  let untapped = 0;
+  const pageUrls = new Set(ctx.pages.filter((p) => /html/i.test(p.contentType)).map((p) => p.url.replace(/\/$/, "")));
+  // Only pages that answer 200 can have potential to unlock; a dead page earning nothing is just dead.
+  const livePages = new Set(ctx.pages.filter((p) => p.status === 200 && /html/i.test(p.contentType)).map((p) => p.url.replace(/\/$/, "")));
+  for (const u of urls) {
+    const e = stats[u];
+    if (livePages.has(u) && !e?.clicks) untapped++;
+    if (!e) continue;
+    clicks += e.clicks;
+    impressions += e.impressions;
+  }
+  // A finding on robots.txt, the sitemap or llms.txt is a site-level problem, so the whole site's traffic is at stake.
+  const siteLevel = [...urls].some((u) => !pageUrls.has(u) && !stats[u]);
+  if (siteLevel) return { clicks: gsc.totals.clicks, impressions: gsc.totals.impressions, wholeSite: true, untapped: 0 };
+  return { clicks, impressions, wholeSite: false, untapped };
+}
+
+function impactCell(i: Impact | null): string {
+  if (!i) return "";
+  const pages = (n: number) => `${n} page${n === 1 ? "" : "s"}`;
+  if (!i.clicks && !i.impressions) return `untapped: no search traffic yet${i.untapped ? ` on ${pages(i.untapped)}` : ""}`;
+  const base = `protect: ${i.clicks} clicks, ${i.impressions} impressions${i.wholeSite ? " (whole site)" : ""}`;
+  return i.untapped ? `${base}; untapped: ${pages(i.untapped)} with no clicks` : base;
+}
+
 export function renderReport(result: CrawlResult, opts: ReportOptions = {}): string {
   const { context: ctx, findings, summary } = result;
   const origin = ctx.origin;
@@ -268,6 +324,11 @@ export function renderReport(result: CrawlResult, opts: ReportOptions = {}): str
   L.push("");
   L.push(`**${summary.findings} findings.** ${summary.safeFixes} can be fixed safely today, ${summary.findings - summary.safeFixes} need a decision.`);
   L.push("");
+  const head = headlines(result);
+  if (head.blocked) L.push(`> **Fix this first.** ${head.blocked}`, "");
+  if (head.fewPages) L.push(`> **Only part of the site was checked.** ${head.fewPages}`, "");
+  const cut = ctx.pages.filter((p) => p.parseLimited);
+  if (cut.length) L.push(`> **Not every page was read in full.** ${cut.length === 1 ? `${cut[0].url} has` : `${cut.length} pages have`} ${cut[0].parseLimited?.replace(/;.*/, "")}, so ShipSEO stopped reading ${cut.length === 1 ? "it" : "them"} there to stay safe. Findings for the rest of ${cut.length === 1 ? "that page" : "those pages"} may be missing.`, "");
 
   // Site profile
   const sections = new Map<string, number>();
@@ -284,7 +345,10 @@ export function renderReport(result: CrawlResult, opts: ReportOptions = {}): str
   const votes = new Map<string, number>();
   for (const p of html) if (p.framework) votes.set(p.framework, (votes.get(p.framework) ?? 0) + 1);
   const top = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
-  const platform = home?.framework ?? (top && top[1] * 2 > html.length ? top[0] : null);
+  // A website builder found by its asset hosts wins over the generator's first word, which reads "Starfield"
+  // on GoDaddy and "Site" on WordPress sites running Site Kit. fixes.md uses the same detection.
+  const builder = sitePlatform(ctx).platform;
+  const platform = builder && builder !== "other" ? platformLabel(builder) : (home?.framework ?? (top && top[1] * 2 > html.length ? top[0] : null));
   L.push(`- Platform: ${platform ?? "not detected"}${home?.generator ? ` (generator: ${home.generator})` : ""}`);
   L.push(`- Sections crawled: ${topSections.map(([s, n]) => `${s} ${n}`).join(", ")}`);
   L.push(`- Sitemap: ${ctx.sitemap.found ? `${ctx.sitemap.urlCount} URLs${ctx.sitemap.valid ? "" : " (invalid)"}, ${ctx.sitemap.lastmodCount ? "with" : "no"} lastmod; ${inSitemap} of ${indexable.length} crawled indexable pages are listed` : "not found"}`);
@@ -323,8 +387,60 @@ export function renderReport(result: CrawlResult, opts: ReportOptions = {}): str
   if (opts.trend) L.push(renderTrend(opts.trend));
 
   const byId = groupById(findings);
-  const rows = [...byId.entries()].map(([id, fs]) => ({ id, fs, sev: fs[0].severity, safe: fs[0].fix.safe, scope: scopeOf(fs, ctx.pages) }));
-  const order = (a: (typeof rows)[0], b: (typeof rows)[0]) => SEV_RANK[a.sev] - SEV_RANK[b.sev] || b.fs.length - a.fs.length;
+  const gsc = (result.deep?.data.gsc as GscData | undefined) ?? null;
+  const rows = [...byId.entries()].map(([id, fs]) => ({
+    id,
+    fs,
+    sev: fs[0].severity,
+    safe: fs[0].fix.safe,
+    scope: scopeOf(fs, ctx.pages),
+    cause: causeOf(id) as Cause,
+    impact: impactOf(fs, ctx, gsc),
+  }));
+  // Cause first (what stops indexing, then mixed signals, then appearance, then housekeeping), then severity, then the
+  // traffic the affected pages earn when Search Console data is there. Severity stays ahead of traffic on purpose: a
+  // page that is wrongly noindexed earns nothing, so its traffic says nothing about how much the fix is worth.
+  const order = (a: (typeof rows)[0], b: (typeof rows)[0]) =>
+    CAUSE_RANK[a.cause] - CAUSE_RANK[b.cause] ||
+    SEV_RANK[a.sev] - SEV_RANK[b.sev] ||
+    (b.impact?.clicks ?? 0) - (a.impact?.clicks ?? 0) ||
+    (b.impact?.impressions ?? 0) - (a.impact?.impressions ?? 0) ||
+    b.fs.length - a.fs.length;
+
+  if (rows.length) {
+    L.push("## By cause");
+    L.push("");
+    L.push(
+      "Read top to bottom. The first group is usually short, and nothing else matters for a page until it is fixed." +
+        (gsc ? " Within each group, worst first; among equally serious checks, the ones touching the pages that earn the most search traffic come first. \"Protect\" is traffic the pages already earn; \"untapped\" is pages that earn nothing yet, which a blocker may be the reason for." : " Add a Search Console export with `--gsc` to rank each group by the traffic the affected pages earn."),
+    );
+    L.push("");
+    let n = 0;
+    for (const c of CAUSES) {
+      const rs = rows.filter((r) => r.cause === c).sort(order);
+      if (!rs.length) continue;
+      n++;
+      L.push(`### ${n}. ${CAUSE_LABEL[c]} (${rs.length} check${rs.length === 1 ? "" : "s"})`);
+      L.push("");
+      L.push(CAUSE_WHY[c]);
+      L.push("");
+      L.push(gsc ? "| Check | Severity | Scope | Search traffic on affected pages |" : "| Check | Severity | Scope |");
+      L.push(gsc ? "|---|---|---|---|" : "|---|---|---|");
+      for (const r of rs) L.push(`| \`${r.id}\` | ${r.sev} | ${r.scope.label} |${gsc ? ` ${impactCell(r.impact)} |` : ""}`);
+      L.push("");
+    }
+    if (gsc) {
+      // Low traffic can be the symptom, not a sign the page does not matter.
+      const held = rows.filter((r) => (r.cause === "blocks" || r.cause === "signals") && r.impact && r.impact.untapped > 0).sort(order);
+      if (held.length) {
+        L.push(
+          `**Untapped potential.** ${held.map((r) => `\`${r.id}\` (${r.impact!.untapped} page${r.impact!.untapped === 1 ? "" : "s"})`).join(", ")} ${held.length === 1 ? "sits" : "sit"} on pages that earn no clicks in Search Console. ` +
+            "That can be the result of the problem itself, so these are traffic to unlock, not pages to ignore. Protect what already earns; unlock what is held back.",
+        );
+        L.push("");
+      }
+    }
+  }
 
   const actionTable = (title: string, rs: typeof rows, intro: string) => {
     L.push(`## ${title}`);
@@ -352,13 +468,22 @@ export function renderReport(result: CrawlResult, opts: ReportOptions = {}): str
 
   // Passed
   const fired = new Set(byId.keys());
-  const passed = allChecks.map((c) => c.id).filter((id) => !fired.has(id));
+  const quiet = allChecks.filter((c) => !fired.has(c.id));
+  // A check with nothing to look at (no products, no articles) has not passed; say so instead.
+  const idle = quiet.filter((c) => c.applies && !c.applies(ctx)).map((c) => c.id);
+  const passed = quiet.map((c) => c.id).filter((id) => !idle.includes(id));
   L.push("## Passed");
   L.push("");
   L.push(`${passed.length} of ${allChecks.length} checks found nothing:`);
   L.push("");
   for (const id of passed) L.push(`- ${LABELS[id] ?? id}`);
   L.push("");
+  if (idle.length) {
+    L.push(`Nothing to check for ${idle.length} more, because the site has none of what they look at:`);
+    L.push("");
+    for (const id of idle) L.push(`- ${LABELS[id] ?? id}`);
+    L.push("");
+  }
 
   // Severity table
   L.push("## Counts");

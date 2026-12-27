@@ -49,3 +49,13 @@ describe("platform detection", () => {
     expect(parsePage(html, O + "/").framework).toBe("WordPress");
   });
 });
+
+describe("selling signals", () => {
+  it("a news story quoting money is not a shop; a price with a buy button is", () => {
+    expect(parsePage("<html><body><p>The firm raised $100 million.</p><a href='/x'>Read more</a></body></html>", O + "/a/").commerce).toEqual({ price: true, buy: false });
+    expect(parsePage("<html><body><p>£19.99</p><button>Buy now</button></body></html>", O + "/b/").commerce).toEqual({ price: true, buy: true });
+    // A headline link that happens to contain "book a" is not a booking button.
+    expect(parsePage("<html><body><p>$5m</p><a href='/a/'>Mars-1: how to book a payload on a rocket</a></body></html>", O + "/c/").commerce?.buy).toBe(false);
+    expect(parsePage("<html><body><a href='/book/'>Book a service</a></body></html>", O + "/d/").commerce?.buy).toBe(true);
+  });
+});

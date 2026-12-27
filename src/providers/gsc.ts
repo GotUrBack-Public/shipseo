@@ -51,6 +51,8 @@ export interface GscData {
   strikingDistance: GscRow[];
   topQueries: GscRow[];
   pagesWithTraffic: number;
+  /** Clicks and impressions per on-site page (crawl origin, no trailing slash), used to rank findings by the traffic they touch. Capped at 5,000 pages. */
+  pageStats?: Record<string, { clicks: number; impressions: number }>;
 }
 
 interface ServiceAccount {
@@ -99,6 +101,21 @@ function onSite(url: string, ctx: SiteContext): string | null {
   } catch {
     return null;
   }
+}
+
+/** Per-page clicks and impressions keyed the way findings are, for impact ranking. */
+function pageStatsOf(pages: GscRow[], ctx: SiteContext): Record<string, { clicks: number; impressions: number }> {
+  const out: Record<string, { clicks: number; impressions: number }> = {};
+  for (const r of pages.slice(0, 5000)) {
+    const url = onSite(r.key, ctx);
+    if (!url) continue;
+    const k = trim(url);
+    const e = out[k] ?? { clicks: 0, impressions: 0 };
+    e.clicks += r.clicks;
+    e.impressions += r.impressions;
+    out[k] = e;
+  }
+  return out;
 }
 
 export interface GscInput {
@@ -239,6 +256,7 @@ export async function analyseGsc(ctx: SiteContext, input: GscInput, status: (url
       .slice(0, 15),
     topQueries: queries.slice(0, 20),
     pagesWithTraffic: input.pages.filter((r) => r.clicks > 0).length,
+    pageStats: pageStatsOf(pages, ctx),
   };
   return { findings, data, notes };
 }

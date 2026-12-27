@@ -20,6 +20,7 @@ export const LOCATIONS = [
   ["site/index.html", [`"softwareVersion": "${V}"`, `licence, v${V}\\. Made in Leeds`]],
   ["site/guide/index.html", [`<span class="tag">v${V}</span>`, `licence, v${V}\\. Made in Leeds`]],
   ["site/security/index.html", [`<span class="tag">v${V}</span>`, `licence, v${V}\\. Made in Leeds`]],
+  ["site/requests/index.html", [`<span class="tag">v${V}</span>`, `licence, v${V}\\. Made in Leeds`]],
   ["site/check/index.html", [`<span class="tag">v${V}</span>`, `ShipSEO/${V}; web checker`, `licence, v${V}\\. Made in Leeds`]],
 ];
 

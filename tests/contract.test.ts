@@ -62,6 +62,18 @@ const RELEASED_CHECKS = [
   "schema.article-incomplete",
   "sitemap.lastmod-format",
   "sitemap.curly-quotes",
+  "schema.product-incomplete",
+  "schema.localbusiness-incomplete",
+  "schema.service-incomplete",
+  "schema.offer-unmarked",
+  "schema.page-missing",
+  "robots.noindex-conflict",
+  "robots.site-blocked",
+  "local.phone-not-tappable",
+  "local.contact-details-missing",
+  "local.free-subdomain",
+  "content.leftover-template",
+  "local.nap-mismatch",
 ];
 
 /** Deep provider ids are part of the contract too, even though they are not in allChecks. */

@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { limitHtml } from "./html-limits.js";
 import { detectPlatform, detectSeoPlugin } from "./platform.js";
 import type { JsonLdBlock, PageData } from "./types.js";
 
@@ -34,11 +35,50 @@ export function looksLikeAsset(url: string): boolean {
   }
 }
 
+/** Google Maps and Business Profile addresses, as links or embedded maps. */
+const MAPS_LINK = /^(?:https?:)?\/\/(?:(?:www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps|g\.page|business\.google\.com|share\.google|g\.co\/kgs)/i;
+/** UK numbers (01, 02, 03, 07, 08, +44) with the usual spacing. Other countries are matched only in +CC form. */
+const PHONE = /(?:\+44\s?(?:\(0\)\s?)?|\b0)(?:1\d{2,4}|2\d|3\d{2}|7\d{3}|8\d{2})[\s-]?\d{3,4}[\s-]?\d{3,4}\b|\+(?!44)[1-9]\d{0,2}[\s-]?\(?\d{1,4}\)?(?:[\s-]?\d{2,4}){2,4}\b/g;
+/** A full UK postcode, as written on a page. */
+const POSTCODE = /\b(?:GIR ?0AA|[A-PR-UWYZ](?:\d[\dA-HJKPSTUW]?|[A-HK-Y]\d[\dABEHMNPRV-Y]?) ?\d[ABD-HJLNP-UW-Z]{2})\b/g;
+const DAY = "(?:mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)";
+// "Avoid exercise for 24 hours" is aftercare, not opening hours: only "open 24 hours" and "24/7" count.
+const HOURS = new RegExp(`\\b${DAY}\\b[^.\\d]{0,30}\\d{1,2}(?:[:.]\\d{2})?\\s?(?:am|pm)?\\s?(?:-|–|to)\\s?\\d{1,2}|\\b(?:hours|open(?: today| now)?)\\b[^.\\d]{0,15}\\d{1,2}[:.]\\d{2}\\s?(?:am|pm)?\\s?(?:-|–|to)\\s?\\d{1,2}|opening (?:hours|times)|business hours|open (?:daily|7 days|24 hours)|\\b24\\s?\\/\\s?7\\b`, "i");
+/** Builder placeholder text left on a live page. */
+const PLACEHOLDER = /\blorem ipsum\b|double-click (?:here )?to edit|click here to (?:add|edit) (?:your own )?text|this is a paragraph\. click|add your text here|your (?:business|company) name here/i;
+
+/** What a local customer looks for on a page: a phone number, an address, opening hours, a way to tap to call and a map. */
+export function readLocal(
+  text: string,
+  tel: boolean,
+  mapsLink: boolean,
+  siteName: string | null,
+  telNumbers: string[] = [],
+  telPlaceholder = false,
+): NonNullable<PageData["local"]> {
+  const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()))].slice(0, 5);
+  // Numbers labelled Tel, Call or Phone come first: the business line, not a mobile in a staff bio.
+  const found = [...text.matchAll(PHONE)].map((m) => ({ n: m[0], labelled: /\b(?:tel|telephone|call(?: us)?|phone|landline)\b[^\d]{0,12}$/i.test(text.slice(Math.max(0, m.index! - 20), m.index)) }));
+  found.sort((a, b) => Number(b.labelled) - Number(a.labelled));
+  return {
+    phones: uniq([...telNumbers, ...found.map((x) => x.n)]),
+    postcodes: uniq(text.match(POSTCODE) ?? []),
+    hours: HOURS.test(text),
+    tel,
+    mapsLink,
+    lorem: PLACEHOLDER.test(text),
+    ...(telPlaceholder ? { telPlaceholder } : {}),
+    siteName,
+  };
+}
+
 export function parsePage(html: string, finalUrl: string): Omit<
   PageData,
   "url" | "requestedUrl" | "status" | "redirectChain" | "contentType" | "fetchMs" | "xRobotsTag" | "inSitemap" | "htmlBytes"
 > {
-  const $ = cheerio.load(html);
+  // Untrusted HTML: cut off pathological nesting or element counts before the parser sees it.
+  const { html: safeHtml, limited } = limitHtml(html);
+  const $ = cheerio.load(safeHtml);
 
   const text = (sel: string) => {
     const t = $(sel).first().text().trim();
@@ -110,9 +150,43 @@ export function parsePage(html: string, finalUrl: string): Omit<
   const platform = detectPlatform(html, generator);
   const seoPlugin = platform === "wordpress" ? detectSeoPlugin(html) : null;
 
+  // Selling signals, read before scripts go: a clickable buy, book or quote action, and a price in the visible text.
+  // The control's whole label must be a short action ("Add to basket", "Book now"), so a headline link such as "how to book a payload" is not one.
+  const BUY = /^(add to (cart|basket|bag)|buy( it)? now|buy|order( now)?|book( now| online| a \w+| an \w+| your \w+)?|get a quote|request a quote|get a free quote|checkout|reserve( now)?)$/i;
+  const buy = $("a, button, input[type=submit], input[type=button]")
+    .toArray()
+    .some((el) => BUY.test(($(el).text() || $(el).attr("value") || $(el).attr("aria-label") || "").replace(/\s+/g, " ").trim().replace(/[.!→›»]+$/, "").trim()));
+  // Local business signals, read before scripts go: a tap-to-call link, and a link or embed to the business's Google listing.
+  const telHrefs = $('a[href^="tel:" i]')
+    .toArray()
+    .map((el) => decodeURIComponent(($(el).attr("href") ?? "").slice(4)).trim());
+  // A builder's placeholder (tel:+10000000000) is not a way to call anyone.
+  const telPlaceholder = telHrefs.some((t) => /^\+?1?0{9,}$/.test(t.replace(/[\s().-]/g, "")));
+  const telNumbers = telHrefs.filter((t) => t.replace(/\D/g, "").length >= 9 && !/^\+?1?0{9,}$/.test(t.replace(/[\s().-]/g, "")));
+  const tel = telNumbers.length > 0;
+  // Builder map widgets (Wix, Squarespace, GoDaddy) are drawn by scripts, so look for the Maps API they load as well as plain links and iframes.
+  const mapsLink =
+    $("a[href], iframe[src]")
+      .toArray()
+      .some((el) => MAPS_LINK.test($(el).attr("href") ?? $(el).attr("src") ?? "")) ||
+    /maps\.googleapis\.com|maps\.gstatic\.com|wix-google-map|wixapps\.net\/[^"']*map|sqs-block-map|"googleMap"|google-map|map-block|CONTACT_MAP_REND/i.test(html) ||
+    $("a, button")
+      .toArray()
+      .some((el) => /\bget directions\b/i.test($(el).text()));
   $("script, style, noscript, template, svg").remove();
+  // Text only the builder's editor shows (Squarespace's "Double-click to edit" status lines), and anything marked hidden.
+  $('.sqs-blockStatus, [hidden], [aria-hidden="true"], [style*="display:none"], [style*="display: none"]').remove();
   const bodyText = ($("main").length ? $("main") : $("body")).text().replace(/\s+/g, " ").trim();
+  // Phone numbers, addresses and opening hours usually sit in the header or footer, outside <main>. Text nodes
+  // are joined with spaces: builders put the postcode and the next line in neighbouring elements ("NorfolkNR8 6AF").
+  const parts: string[] = [];
+  $("body").find("*").addBack().contents().each((_, n) => {
+    if (n.type === "text") parts.push((n as unknown as { data: string }).data);
+  });
+  const pageText = parts.join(" ").replace(/\s+/g, " ").trim();
+  const local = readLocal(pageText, tel, mapsLink, attr('meta[property="og:site_name" i]', "content"), telNumbers, telPlaceholder);
   const wordCount = bodyText ? bodyText.split(" ").length : 0;
+  const price = /(?:[£$€]\s?\d[\d,]*(?:\.\d{2})?|\b\d[\d,]*(?:\.\d{2})?\s?(?:GBP|USD|EUR)\b)/.test(bodyText);
 
   return {
     title: text("head > title") ?? text("title"),
@@ -139,7 +213,10 @@ export function parsePage(html: string, finalUrl: string): Omit<
     imagesMissingAlt: missingAlt,
     imagesMissingDimensions: missingDimensions,
     hreflang,
+    ...(limited ? { parseLimited: limited } : {}),
     wordCount,
+    commerce: { price, buy },
+    local,
     generator,
     framework,
     platform,

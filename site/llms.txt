@@ -1,6 +1,6 @@
 # ShipSEO
 
-> ShipSEO is a free, open source technical SEO and GEO (generative engine optimisation) tool. It crawls a live site, runs 52 tested checks, and, through agent skills for Claude Code, Cursor and Codex, fixes each problem in the site's repository, rebuilds, re-crawls to prove the fix, and opens one pull request with the before and after. Node 22 or later, no API keys, no telemetry. For people who edit their site in Wix, Squarespace, WordPress or Shopify, a free web checker gives the same findings as a plain-English to-do list with steps for their builder.
+> ShipSEO is a free, open source technical SEO and GEO (generative engine optimisation) tool. It crawls a live site, runs 64 tested checks, and, through agent skills for Claude Code, Cursor and Codex, fixes each problem in the site's repository, rebuilds, re-crawls to prove the fix, and opens one pull request with the before and after. Node 22 or later, no API keys, no telemetry. For people who edit their site in Wix, Squarespace, WordPress or Shopify, a free web checker gives the same findings as a plain-English to-do list with steps for their builder.
 
 The AI search checks cover robots.txt rules for AI search agents (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, bingbot, Applebot) and training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot), CDN blocks on AI crawlers, nosnippet tags that keep pages out of Google AI Overviews, llms.txt, sameAs and article structured data, and long pages without sections.
 
@@ -20,4 +20,5 @@ The AI search checks cover robots.txt rules for AI search agents (OAI-SearchBot,
 - [Changelog](https://github.com/nate-dawg-519/shipseo/blob/main/CHANGELOG.md)
 - [20-site proof run](https://github.com/nate-dawg-519/shipseo/blob/main/docs/proof/20-sites.md): what it found on 20 public sites and what it got wrong
 - [Security, with the proof](https://nate-dawg-519.github.io/shipseo/security/): what is checked on every change, signed releases, the web checker's guards, and how to verify each claim
+- [You asked, we built](https://nate-dawg-519.github.io/shipseo/requests/): every feature request and correction from the community, what changed, and the test or before and after run that proves it
 - [Security policy](https://github.com/nate-dawg-519/shipseo/blob/main/SECURITY.md)

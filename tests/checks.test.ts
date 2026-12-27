@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { allChecks, audit, type CrawlResult } from "../src/index.js";
+import { allChecks, audit, renderReport, type CrawlResult } from "../src/index.js";
 import { sitePrefixes } from "../src/crawler.js";
 import { badSite, goodSite } from "./fixtures/sites.js";
 import { page, serve, type Running } from "./helpers/server.js";
@@ -47,11 +47,23 @@ const EXPECTED_ON_BAD = [
   "hreflang.no-self",
   "hreflang.not-reciprocal",
   "hreflang.target-not-200",
+  "schema.product-incomplete",
+  "schema.localbusiness-incomplete",
+  "schema.service-incomplete",
+  "schema.offer-unmarked",
+  "schema.page-missing",
 ];
 
 const COVERED_ELSEWHERE = [
   "sitemap.lastmod-format", // tests/everyone.test.ts
   "sitemap.curly-quotes", // tests/everyone.test.ts
+  "robots.noindex-conflict", // tests/feedback.test.ts
+  "robots.site-blocked", // tests/smallbiz.test.ts
+  "local.phone-not-tappable", // tests/smallbiz.test.ts
+  "local.contact-details-missing", // tests/smallbiz.test.ts
+  "local.free-subdomain", // tests/smallbiz.test.ts
+  "content.leftover-template", // tests/smallbiz.test.ts
+  "local.nap-mismatch", // tests/smallbiz.test.ts
   "sitemap.missing",
   "sitemap.invalid",
   "http.mixed-host",
@@ -77,6 +89,16 @@ describe("bad fixture", () => {
       expect(result.findings.map((f) => f.id)).toContain(id);
     });
   }
+
+  it("says what a product, service and shop are missing, and which pages sell without markup", () => {
+    const one = (id: string, path: string) => result.findings.find((f) => f.id === id && f.url.endsWith(path));
+    const product = one("schema.product-incomplete", "/shop/widget/");
+    expect(product?.severity).toBe("medium");
+    expect(product?.data?.missing).toEqual(["offers.price", "offers.availability", "image"]);
+    expect(one("schema.service-incomplete", "/services/repair/")?.data?.missing).toEqual(["description", "provider", "areaServed"]);
+    expect(one("schema.localbusiness-incomplete", "/visit/")?.severity).toBe("medium");
+    expect(result.findings.filter((f) => f.id === "schema.offer-unmarked").map((f) => new URL(f.url).pathname)).toEqual(["/buy/"]);
+  });
 
   it("does not throw inside any check", () => {
     expect(result.findings.some((f) => f.id === "shipseo.check-error")).toBe(false);
@@ -197,6 +219,15 @@ describe("good fixture", () => {
     result = await audit({ url: site.origin + "/", max: 50 });
   }, 30000);
   afterAll(() => site.close());
+
+  it("lists checks with nothing to look at apart from the ones that passed", () => {
+    const md = renderReport(result);
+    const passed = md.slice(md.indexOf("## Passed"), md.indexOf("## Counts"));
+    const idle = passed.slice(passed.indexOf("Nothing to check"));
+    expect(idle).toContain("Services say what, by whom and where");
+    expect(idle).toContain("Local businesses carry name, address, phone and opening hours");
+    expect(idle).not.toContain("Products carry");
+  });
 
   it("produces no findings", () => {
     expect(result.findings.map((f) => `${f.id} ${f.url}: ${f.evidence}`)).toEqual([]);
